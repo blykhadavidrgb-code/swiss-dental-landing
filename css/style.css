@@ -177,7 +177,9 @@ section[id], div[id="studio"], .hero[id] { scroll-margin-top: calc(var(--header-
   flex: 1; display: grid; place-items: center; border-radius: 100px; background: var(--red);
   transition: transform .2s;
 }
-.play:hover, .play:active { padding: 0; } /* Figma: Variant3 — кільце зникає, кнопка на всю площу */
+/* ховер: кільце й пульсація лишаються, червона кнопка лише трохи темнішає */
+.play:hover .play__inner, .play:active .play__inner { background: #d2000e; }
+.play__inner { transition: transform .2s, background-color .2s; }
 /* м'яка пульсація червоного кільця, щоб кнопка привертала увагу */
 .play { position: relative; isolation: isolate; }
 .play::before {
@@ -185,7 +187,7 @@ section[id], div[id="studio"], .hero[id] { scroll-margin-top: calc(var(--header-
   background: radial-gradient(circle at center, rgba(255, 71, 83, .15) 40%, rgba(255, 71, 83, .45) 100%);
   animation: play-pulse 2.2s ease-out infinite;
 }
-.play:hover::before, .modal__play::before { animation: none; opacity: 0; }
+.modal__play::before { animation: none; opacity: 0; }
 @keyframes play-pulse {
   0% { transform: scale(1); opacity: .9; }
   70% { transform: scale(1.45); opacity: 0; }
@@ -448,17 +450,17 @@ input.field__input:not(:placeholder-shown), textarea.field__input:not(:placehold
 .checkbox { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .checkbox input { position: absolute; opacity: 0; pointer-events: none; }
 .checkbox__box {
-  position: relative; width: 20px; height: 20px; flex-shrink: 0; margin-top: -1px;
-  border: 1.5px solid var(--grey-200); border-radius: 6px; background: #fff;
+  position: relative; width: 18px; height: 18px; flex-shrink: 0; margin-top: 0;
+  border: 1px solid var(--grey-100); border-radius: 5px; background: #fff;
   transition: background-color .2s, border-color .2s, box-shadow .2s;
 }
 /* галочка — окремим шаром точно по центру квадрата */
 .checkbox__box::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
-  background: url("../assets/icons/check.svg") center / 12px 12px no-repeat; opacity: 0; transform: scale(.6);
+  content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  background: url("../assets/icons/check.svg") center / 11px 11px no-repeat; opacity: 0; transform: scale(.6);
   transition: opacity .15s, transform .15s;
 }
-.checkbox:hover .checkbox__box { border-color: var(--red); box-shadow: 0 0 0 3px rgba(230, 0, 15, .08); }
+.checkbox:hover .checkbox__box { border-color: var(--grey-200); } /* як у інпутів */
 .checkbox input:checked + .checkbox__box { background: var(--red); border-color: var(--red); }
 .checkbox input:checked + .checkbox__box::after { opacity: 1; transform: scale(1); }
 .checkbox:hover input:checked + .checkbox__box { background: #d2000e; border-color: #d2000e; }
