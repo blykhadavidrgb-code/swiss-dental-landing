@@ -1,12 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="142.5" height="345" viewBox="0 0 142.5 345" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Rectangle 5310" opacity="0.5" filter="url(#filter0_f_0_79)">
-<path d="M101 30H112.5L39.5 315L30 250L35.5 200.5L50 166.5L61 116L66 69.5L77.5 45L101 30Z" fill="black"/>
-</g>
-<defs>
-<filter id="filter0_f_0_79" x="0" y="0" width="142.5" height="345" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="15" result="effect1_foregroundBlur_0_79"/>
-</filter>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="142.5" height="345" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 142.5 345"><g id="Rectangle 5310" filter="url(#filter0_f_0_79)" opacity=".5"><path fill="#000" d="M101 30h11.5l-73 285-9.5-65 5.5-49.5 14.5-34L61 116l5-46.5L77.5 45z"/></g><defs><filter id="filter0_f_0_79" width="142.5" height="345" x="0" y="0" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_0_79" stdDeviation="15"/></filter></defs></svg>

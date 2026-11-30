@@ -43,24 +43,103 @@
     });
   });
 
-  /* ---------- Program accordion ---------- */
-  document.querySelectorAll('[data-accordion] .acc-item').forEach(function (item) {
-    var head = item.querySelector('.acc-item__head');
-    head.addEventListener('click', function () {
-      var open = !item.classList.contains('is-open');
-      item.classList.toggle('is-open', open);
-      head.setAttribute('aria-expanded', String(open));
+  /* ---------- Program accordion: відкритий лише один пункт ---------- */
+  document.querySelectorAll('[data-accordion]').forEach(function (acc) {
+    var items = acc.querySelectorAll('.acc-item');
+    items.forEach(function (item) {
+      var head = item.querySelector('.acc-item__head');
+      head.addEventListener('click', function () {
+        var open = !item.classList.contains('is-open');
+        items.forEach(function (other) {
+          other.classList.remove('is-open');
+          other.querySelector('.acc-item__head').setAttribute('aria-expanded', 'false');
+        });
+        if (open) { item.classList.add('is-open'); head.setAttribute('aria-expanded', 'true'); }
+      });
     });
+  });
+
+  /* ---------- Phone: вибір країни ---------- */
+  var COUNTRIES = [['ch','+41'],['de','+49'],['at','+43'],['li','+423'],['it','+39'],['fr','+33'],['ua','+380'],['pl','+48'],['cz','+420'],['sk','+421'],['hu','+36'],['nl','+31'],['be','+32'],['lu','+352'],['gb','+44'],['ie','+353'],['es','+34'],['pt','+351'],['dk','+45'],['se','+46'],['no','+47'],['fi','+358'],['hr','+385'],['si','+386'],['rs','+381'],['ro','+40'],['bg','+359'],['gr','+30'],['tr','+90'],['us','+1'],['ca','+1'],['il','+972'],['ae','+971']];
+  var SPRITE = ['de','at','li','it','fr','ua','pl','cz','sk','hu','nl','be','lu','gb','ie','es','pt','dk','se','no','fi','hr','si','rs','ro','bg','gr','tr','us','ca','il','ae'];
+  var regionName = (function () {
+    try { var dn = new Intl.DisplayNames([LANG], { type: 'region' }); return function (c) { return dn.of(c.toUpperCase()); }; }
+    catch (e) { return function (c) { return c.toUpperCase(); }; }
+  })();
+  function setFlag(el, code) {
+    el.setAttribute('data-flag', code);
+    var i = SPRITE.indexOf(code);
+    el.style.backgroundPosition = i < 0 ? '' : (-16 * i) + 'px 0';
+  }
+  var TOP = ['ch', 'de', 'at', 'li'];
+  var sorted = COUNTRIES.map(function (c) { return { code: c[0], dial: c[1], name: regionName(c[0]) }; });
+  sorted = sorted.filter(function (c) { return TOP.indexOf(c.code) > -1; })
+    .sort(function (a, b) { return TOP.indexOf(a.code) - TOP.indexOf(b.code); })
+    .concat(sorted.filter(function (c) { return TOP.indexOf(c.code) < 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, LANG); }));
+
+  document.querySelectorAll('[data-phone]').forEach(function (picker) {
+    var btn = picker.querySelector('.phone-code');
+    var flag = btn.querySelector('.phone-flag');
+    var dial = btn.querySelector('.phone-code__dial');
+    var list = picker.querySelector('.phone-list');
+    var search = picker.querySelector('.phone-list__search');
+    var box = picker.querySelector('.phone-list__items');
+    var hidden = picker.closest('.field').querySelector('[name="phone_country"]');
+    var current = 'ch';
+    setFlag(flag, current);
+
+    function render(q) {
+      q = (q || '').trim().toLowerCase();
+      box.innerHTML = '';
+      var items = sorted.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) > -1 || c.dial.indexOf(q.replace(/^\+?/, '+')) === 0; });
+      if (!items.length) { box.innerHTML = '<span class="phone-list__empty">—</span>'; return; }
+      items.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'phone-list__item' + (c.code === current ? ' is-selected' : '');
+        b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(c.code === current));
+        b.innerHTML = '<span class="phone-flag"></span><span class="phone-list__name"></span><span class="phone-list__dial"></span>';
+        setFlag(b.firstChild, c.code);
+        b.children[1].textContent = c.name; b.children[2].textContent = c.dial;
+        b.addEventListener('click', function () { choose(c); });
+        box.appendChild(b);
+      });
+    }
+    function open() {
+      render(''); list.hidden = false; btn.setAttribute('aria-expanded', 'true'); search.value = '';
+      if (window.matchMedia('(hover: hover)').matches) search.focus({ preventScroll: true });
+      var sel = box.querySelector('.is-selected'); if (sel) box.scrollTop = sel.offsetTop - 40;
+    }
+    function close() { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    function choose(c) {
+      current = c.code; setFlag(flag, c.code); dial.textContent = c.dial; hidden.value = c.dial;
+      close(); var tel = picker.closest('.field').querySelector('input[type="tel"]'); if (tel) tel.focus();
+    }
+    btn.addEventListener('click', function (e) { e.preventDefault(); list.hidden ? open() : close(); });
+    search.addEventListener('input', function () { render(search.value); });
+    search.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); var f = box.querySelector('.phone-list__item'); if (f) f.click(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); var g = box.querySelector('.phone-list__item'); if (g) g.focus(); }
+    });
+    box.addEventListener('keydown', function (e) {
+      var a = document.activeElement;
+      if (e.key === 'ArrowDown' && a.nextElementSibling) { e.preventDefault(); a.nextElementSibling.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (a.previousElementSibling || search).focus(); }
+    });
+    // клік по мітці поля не повинен відкривати список
+    picker.closest('label').addEventListener('click', function (e) { if (picker.contains(e.target)) e.preventDefault(); });
+    document.addEventListener('click', function (e) { if (!picker.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { close(); btn.focus(); } });
   });
 
   /* ---------- Speaker sliders ---------- */
   document.querySelectorAll('[data-slider]').forEach(function (slider) {
+    var track = slider.querySelector('.slider__track');
     var slides = slider.querySelectorAll('.slider__slide');
     var dotsWrap = slider.querySelector('.slider__dots');
     var prev = slider.querySelector('.slider__btn--prev');
     var next = slider.querySelector('.slider__btn:not(.slider__btn--prev)');
-    var index = 0;
-    var dots = [];
+    var count = slides.length, index = 0, dots = [];
+    if (count < 2) { slider.classList.add('slider--single'); return; }
 
     slides.forEach(function (_, i) {
       var dot = document.createElement('button');
@@ -73,23 +152,46 @@
     });
 
     function go(i) {
-      index = (i + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === index); });
-      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === index); });
-      prev.disabled = slides.length < 2 || index === 0;
+      index = Math.max(0, Math.min(count - 1, i));
+      track.style.transform = 'translateX(' + (-100 * index) + '%)';
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === index); s.setAttribute('aria-hidden', String(k !== index)); });
+      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === index); d.setAttribute('aria-current', k === index ? 'true' : 'false'); });
+      // як у макеті: неактивна стрілка напівпрозора (перший / останній слайд)
+      prev.disabled = index === 0;
+      next.disabled = index === count - 1;
     }
     prev.addEventListener('click', function () { go(index - 1); });
     next.addEventListener('click', function () { go(index + 1); });
-
-    // свайп на мобільних
-    var startX = null;
-    slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
-    slider.addEventListener('touchend', function (e) {
-      if (startX === null) return;
-      var dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
-      startX = null;
+    slider.setAttribute('tabindex', '0');
+    slider.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') go(index - 1);
+      if (e.key === 'ArrowRight') go(index + 1);
     });
+
+    // свайп / перетягування (тач і миша)
+    var startX = null, startY = null, dx = 0, dragging = false;
+    slider.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button')) return;
+      startX = e.clientX; startY = e.clientY; dx = 0; dragging = false;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (startX === null) return;
+      var mx = e.clientX - startX, my = e.clientY - startY;
+      if (!dragging && Math.abs(mx) > 6 && Math.abs(mx) > Math.abs(my)) { dragging = true; slider.classList.add('is-dragging'); }
+      if (!dragging) return;
+      dx = mx;
+      var edge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0) ? 0.3 : 1;
+      track.style.transform = 'translateX(calc(' + (-100 * index) + '% + ' + (dx * edge) + 'px))';
+    });
+    function end() {
+      if (startX === null) return;
+      slider.classList.remove('is-dragging');
+      if (dragging && Math.abs(dx) > slider.clientWidth * 0.15) go(index + (dx < 0 ? 1 : -1)); else go(index);
+      startX = null; dragging = false;
+    }
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
     go(0);
   });
 

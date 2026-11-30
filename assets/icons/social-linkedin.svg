@@ -1,7 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="19.9657" viewBox="0 0 20 19.9657" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M2.40383 0C1.07544 0 0.000214915 1.07715 0 2.40254C0 3.72921 1.07522 4.80615 2.40404 4.80615C3.72921 4.80615 4.80593 3.72921 4.80593 2.40254C4.80593 1.07694 3.72899 0 2.40383 0Z" fill="#F0F0F2"/>
-<path id="Vector_2" d="M4.47515 6.62939H0.330078V19.9657H4.47515V6.62939Z" fill="#F0F0F2"/>
-<path id="Vector_3" d="M15.0279 6.29775C13.0116 6.29775 11.6596 7.40328 11.1062 8.45163H11.0507V6.62937H7.07522H7.075V19.9655H11.2164V13.368C11.2164 11.6287 11.5476 9.944 13.7041 9.944C15.8296 9.944 15.8579 11.9333 15.8579 13.4796V19.9653H20V12.6504C20 9.05984 19.2252 6.29775 15.0279 6.29775Z" fill="#F0F0F2"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="19.97" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 20 19.97"><g id="Group" fill="#F0F0F2"><path id="Vector" d="M2.4 0a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8"/><path id="Vector_2" d="M4.48 6.63H.33v13.34h4.15z"/><path id="Vector_3" d="M15.03 6.3a4.4 4.4 0 0 0-3.92 2.15h-.06V6.63H7.08v13.34h4.14v-6.6c0-1.74.33-3.43 2.48-3.43 2.13 0 2.16 2 2.16 3.54v6.49H20v-7.32c0-3.59-.77-6.35-4.97-6.35"/></g></svg>

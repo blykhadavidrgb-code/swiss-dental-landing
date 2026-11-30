@@ -1,6 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group 33976">
-<path id="Vector" d="M0 2C0 0.895431 0.895431 0 2 0H14C15.1046 0 16 0.895431 16 2V10C16 11.1046 15.1046 12 14 12H2C0.895431 12 0 11.1046 0 10V2Z" fill="#E6000F"/>
-<path id="Vector_2" d="M7.1 3H8.9V5.1H11V6.9H8.9V9H7.1V6.9H5V5.1H7.1V3Z" fill="white"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="12" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 16 12"><g id="Group 33976"><path id="Vector" fill="#E6000F" d="M0 2C0 .9.9 0 2 0h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z"/><path id="Vector_2" fill="#fff" d="M7.1 3h1.8v2.1H11v1.8H8.9V9H7.1V6.9H5V5.1h2.1z"/></g></svg>
