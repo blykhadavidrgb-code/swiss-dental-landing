@@ -138,10 +138,15 @@ section[id], div[id="studio"], .hero[id] { scroll-margin-top: calc(var(--header-
 /* Lang */
 .lang { position: relative; }
 .lang__toggle { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 25px; font-weight: 500; }
-.lang__toggle img { width: 20px; height: 20px; transition: transform .2s; }
-.lang.is-open .lang__toggle img { transform: rotate(180deg); }
+.lang__arrow {
+  display: block; flex-shrink: 0; width: 20px; height: 20px; background-color: rgba(30, 30, 35, .5);
+  -webkit-mask: url("../assets/icons/chevron-down-red.svg") center / 100% 100% no-repeat;
+          mask: url("../assets/icons/chevron-down-red.svg") center / 100% 100% no-repeat;
+  transition: transform .2s, background-color .2s;
+}
+.lang.is-open .lang__arrow { transform: rotate(180deg); }
 /* ховер і відкритий стан: стрілка червона */
-.lang__toggle:hover img, .lang.is-open .lang__toggle img { content: url("../assets/icons/chevron-down-red.svg"); }
+.lang__toggle:hover .lang__arrow, .lang.is-open .lang__arrow { background-color: var(--red); }
 .lang__menu {
   position: absolute; top: calc(100% + 31px); right: 0;
   display: flex; flex-direction: column; gap: 4px; padding: 4px;
@@ -809,7 +814,7 @@ body.menu-open { overflow: hidden; }
   .logo-mobile { display: block; width: 137px; height: 33px; }
   .header__actions { gap: 20px; }
   .lang__toggle { gap: 3px; font-weight: 400; line-height: 1.4; }
-  .lang__toggle img { width: 18px; height: 18px; }
+  .lang__arrow { width: 18px; height: 18px; }
   .lang__menu { top: calc(100% + 14px); right: auto; left: 50%; transform: translateX(-50%); }
   .lang__option { padding: 10px 16px; font-size: 12px; line-height: normal; }
   .burger { display: grid; place-items: center; width: 24px; height: 24px; }
@@ -843,7 +848,7 @@ body.menu-open { overflow: hidden; }
   .hero__cta .btn--lg { flex: 1; padding: 14px 30px; font-size: 14px; gap: 4px; }
   .hero__cta .btn--lg img { width: 18px; height: 18px; }
   .play { width: 52px; height: 52px; padding: 4px; flex-shrink: 0; }
-  .play__inner img { content: url("../assets/icons/play-sm.svg"); width: 28px; height: 28px; }
+  .play__inner img { width: 28px; height: 28px; transform: scale(.8); } /* менший трикутник, як play-sm у макеті */
   body.menu-open .hero__cta { visibility: hidden; }
   /* закріплена внизу екрана кнопка без плеєра: видно, поки кнопки в hero не видно на екрані */
   .float-cta {
@@ -998,7 +1003,7 @@ body.menu-open { overflow: hidden; }
 
   .modal { padding: 7px; }
   .play.modal__play { width: 68px; height: 68px; padding: 0; }
-  .modal__play .play__inner img { content: normal; }
+  .modal__play .play__inner img { transform: none; }
   .modal__box { width: 360px; max-width: 100%; padding: 0; background: none; border: 2px solid rgba(255, 255, 255, .3); border-radius: 26px; }
   .modal__screen { height: 256px; border-radius: 24px; }
   .modal__close { right: 16px; top: 16px; width: 19px; height: 19px; }
