@@ -151,21 +151,46 @@
       dots.push(dot);
     });
 
-    function go(i) {
-      index = Math.max(0, Math.min(count - 1, i));
-      track.style.transform = 'translateX(' + (-100 * index) + '%)';
+    // нескінченна прокрутка: клон останнього слайда на початку, клон першого — в кінці
+    var headClone = slides[count - 1].cloneNode(true), tailClone = slides[0].cloneNode(true);
+    [headClone, tailClone].forEach(function (c) {
+      c.classList.remove('is-active'); c.classList.add('is-clone');
+      c.setAttribute('aria-hidden', 'true'); c.removeAttribute('loading'); c.alt = '';
+    });
+    track.insertBefore(headClone, slides[0]);
+    track.appendChild(tailClone);
+    var pos = 1;
+    function place(p, animate, extra) {
+      pos = p;
+      if (!animate) track.style.transition = 'none';
+      track.style.transform = 'translateX(calc(' + (-100 * p) + '% + ' + (extra || 0) + 'px))';
+      if (!animate) { void track.offsetWidth; track.style.transition = ''; }
+      else { clearTimeout(fixT); fixT = setTimeout(normalize, 560); } // запасний варіант, якщо transitionend не прийде
+    }
+    var fixT;
+    function normalize() {
+      if (pos <= 0) place(count, false);
+      else if (pos >= count + 1) place(1, false);
+    }
+    track.addEventListener('transitionend', function (e) { if (e.target === track) normalize(); });
+    function mark() {
       slides.forEach(function (s, k) { s.classList.toggle('is-active', k === index); s.setAttribute('aria-hidden', String(k !== index)); });
       dots.forEach(function (d, k) { d.classList.toggle('is-active', k === index); d.setAttribute('aria-current', k === index ? 'true' : 'false'); });
-      // як у макеті: неактивна стрілка напівпрозора (перший / останній слайд)
-      prev.disabled = index === 0;
-      next.disabled = index === count - 1;
     }
-    prev.addEventListener('click', function () { go(index - 1); });
-    next.addEventListener('click', function () { go(index + 1); });
+    function go(i, animate) {
+      normalize(); // якщо ще стоїмо на клоні — непомітно перескочити на справжній слайд
+      i = Math.max(-1, Math.min(count, i));
+      index = (i + count) % count;
+      place(i + 1, animate !== false);
+      mark();
+    }
+    function step(d) { go((pos - 1 + count) % count + d); }
+    prev.addEventListener('click', function () { step(-1); });
+    next.addEventListener('click', function () { step(1); });
     slider.setAttribute('tabindex', '0');
     slider.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') go(index - 1);
-      if (e.key === 'ArrowRight') go(index + 1);
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
     });
 
     // свайп / перетягування (тач і миша)
@@ -173,6 +198,7 @@
     slider.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.target.closest('button')) return;
+      normalize();
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = false;
     });
     window.addEventListener('pointermove', function (e) {
@@ -181,18 +207,17 @@
       if (!dragging && Math.abs(mx) > 6 && Math.abs(mx) > Math.abs(my)) { dragging = true; slider.classList.add('is-dragging'); }
       if (!dragging) return;
       dx = mx;
-      var edge = (index === 0 && dx > 0) || (index === count - 1 && dx < 0) ? 0.3 : 1;
-      track.style.transform = 'translateX(calc(' + (-100 * index) + '% + ' + (dx * edge) + 'px))';
+      place(pos, false, dx);
     });
     function end() {
       if (startX === null) return;
       slider.classList.remove('is-dragging');
-      if (dragging && Math.abs(dx) > slider.clientWidth * 0.15) go(index + (dx < 0 ? 1 : -1)); else go(index);
+      if (dragging && Math.abs(dx) > slider.clientWidth * 0.15) step(dx < 0 ? 1 : -1); else place(pos, true);
       startX = null; dragging = false;
     }
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
-    go(0);
+    go(0, false);
   });
 
   /* ---------- Cookies ---------- */
@@ -202,15 +227,50 @@
   try { consent = localStorage.getItem(COOKIE_KEY); } catch (e) {}
   if (!consent) cookies.hidden = false;
 
+  var cookieMain = cookies.querySelector('.cookies__main');
+  var cookieForm = cookies.querySelector('[data-cookies-form]');
+  // збережена згода: 'all' | 'necessary' | JSON {necessary, analytics, marketing}
+  function readConsent() {
+    var v = null;
+    try { v = localStorage.getItem(COOKIE_KEY); } catch (e) {}
+    if (v === 'all') return { necessary: true, analytics: true, marketing: true };
+    if (v === 'necessary' || !v) return { necessary: true, analytics: false, marketing: false };
+    try { return JSON.parse(v); } catch (e) { return { necessary: true, analytics: false, marketing: false }; }
+  }
+  function showView(settings) {
+    cookieMain.hidden = settings;
+    cookieForm.hidden = !settings;
+    cookies.classList.toggle('is-settings', settings);
+    if (settings) {
+      var c = readConsent();
+      ['analytics', 'marketing'].forEach(function (k) { cookieForm.elements[k].checked = !!c[k]; });
+      cookieForm.querySelector('[data-cookies-back]').focus();
+    }
+  }
+  function openCookies(settings) {
+    cookies.classList.remove('is-hiding');
+    cookies.hidden = false;
+    showView(!!settings);
+  }
   function hideCookies(value) {
-    if (value) { try { localStorage.setItem(COOKIE_KEY, value); } catch (e) {} }
+    if (value) { try { localStorage.setItem(COOKIE_KEY, typeof value === 'string' ? value : JSON.stringify(value)); } catch (e) {} }
     cookies.classList.add('is-hiding');
-    setTimeout(function () { cookies.hidden = true; }, 300);
+    setTimeout(function () { cookies.hidden = true; showView(false); }, 300);
   }
   cookies.querySelectorAll('[data-cookies-accept]').forEach(function (btn) {
     btn.addEventListener('click', function () { hideCookies(btn.getAttribute('data-cookies-accept')); });
   });
   cookies.querySelector('[data-cookies-close]').addEventListener('click', function () { hideCookies(null); });
+  cookies.querySelector('[data-cookies-settings]').addEventListener('click', function () { showView(true); });
+  cookieForm.querySelector('[data-cookies-back]').addEventListener('click', function () { showView(false); });
+  cookieForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideCookies({ necessary: true, analytics: cookieForm.elements.analytics.checked, marketing: cookieForm.elements.marketing.checked });
+  });
+  // посилання «Cookie-Einstellungen» у футері — відкрити налаштування будь-коли
+  document.querySelectorAll('[data-cookies-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openCookies(true); });
+  });
 
   /* ---------- Video modal ---------- */
   // Відео з анотації макета (Google Drive)
@@ -304,6 +364,9 @@
       var h = Math.max(40, Math.round(track * ratio));
       thumb.style.height = h + 'px';
       var max = text.scrollHeight - text.clientHeight;
+      // градієнти: зверху — коли текст прокручено, знизу — поки не дійшли до кінця
+      box.classList.toggle('is-scrolled', text.scrollTop > 2);
+      box.classList.toggle('is-end', text.scrollTop >= max - 2);
       thumb.style.top = 2 + (max > 0 ? (text.scrollTop / max) * (track - h) : 0) + 'px';
     });
   }
@@ -332,15 +395,58 @@
     }, 800);
   });
 
+  /* ---------- Зміст юридичних сторінок: підсвічування поточного розділу ---------- */
+  var toc = document.querySelector('[data-toc]');
+  if (toc) {
+    var tocLinks = Array.prototype.slice.call(toc.querySelectorAll('[data-toc-link]'));
+    var tocTargets = Array.prototype.slice.call(document.querySelectorAll('[data-toc-target]'));
+    var tocTick = false;
+    var tocForced = null; // після кліку в змісті підсвічуємо саме обраний пункт (навіть унизу сторінки)
+    tocLinks.forEach(function (l) {
+      l.addEventListener('click', function () { tocForced = l.getAttribute('href').slice(1); requestAnimationFrame(function () { updateToc(); }); });
+    });
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { tocForced = null; }, { passive: true });
+    });
+    var updateToc = function () {
+      tocTick = false;
+      var current = tocTargets[0];
+      tocTargets.forEach(function (t) { if (t.getBoundingClientRect().top <= window.innerHeight * 0.3) current = t; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        // дійшли до кінця сторінки — активний останній розділ, що видно
+        tocTargets.forEach(function (t) { if (t.getBoundingClientRect().top < window.innerHeight) current = t; });
+      }
+      var id = tocForced || current.id;
+      tocLinks.forEach(function (l) { l.classList.toggle('is-active', l.getAttribute('href') === '#' + id); });
+    };
+    window.addEventListener('scroll', function () { if (!tocTick) { tocTick = true; requestAnimationFrame(updateToc); } }, { passive: true });
+    window.addEventListener('resize', updateToc);
+    updateToc();
+  }
+
   /* ---------- Registration form ---------- */
   var form = document.querySelector('[data-form]');
+  if (form) (function () { // форма є лише на головній сторінці
+  var submitBtn = form.querySelector('.form__submit');
+  function fieldOk(input) {
+    if (input.type === 'checkbox') return input.checked;
+    var v = input.value.trim();
+    if (!v) return false;
+    if (input.type === 'tel') return v.replace(/\D/g, '').length >= 6;
+    return input.checkValidity();
+  }
+  // кнопка «Jetzt anmelden» активна лише тоді, коли всі обов'язкові поля заповнені коректно
+  function updateSubmit() {
+    var all = Array.prototype.every.call(form.querySelectorAll('[required]'), fieldOk);
+    submitBtn.disabled = !all;
+    submitBtn.setAttribute('aria-disabled', String(!all));
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var valid = true;
     form.querySelectorAll('[required]').forEach(function (input) {
-      var wrap = input.closest('.field, .checkbox');
-      var ok = input.type === 'checkbox' ? input.checked : input.checkValidity() && input.value.trim() !== '';
-      wrap.classList.toggle('is-invalid', !ok);
+      var ok = fieldOk(input);
+      input.closest('.field, .checkbox').classList.toggle('is-invalid', !ok);
       if (!ok) valid = false;
     });
     if (!valid) {
@@ -351,10 +457,23 @@
     // TODO: підключити відправку даних (fetch на бекенд / CRM).
     // Після успішної реєстрації показуємо попап з даними для оплати (як у макеті).
     form.reset();
+    updateSubmit();
     openPopup('popup-payment');
   });
   form.addEventListener('input', function (e) {
     var wrap = e.target.closest('.is-invalid');
-    if (wrap) wrap.classList.remove('is-invalid');
+    if (wrap && fieldOk(e.target)) wrap.classList.remove('is-invalid');
+    updateSubmit();
   });
+  form.addEventListener('change', updateSubmit);
+  // поле, яке заповнили з помилкою (напр. неправильний email), підсвічуємо при виході з нього
+  form.querySelectorAll('[required]').forEach(function (input) {
+    if (input.type === 'checkbox') return;
+    input.addEventListener('blur', function () {
+      if (input.value.trim()) input.closest('.field').classList.toggle('is-invalid', !fieldOk(input));
+    });
+  });
+  updateSubmit();
+  window.addEventListener('pageshow', updateSubmit); // автозаповнення браузера / повернення назад
+  })();
 })();
