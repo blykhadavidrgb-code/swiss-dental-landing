@@ -36,7 +36,7 @@
   }
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav__item[href^="#"], .mobile-menu__links a[href^="#"]'));
   var spyIds = [];
-  navLinks.forEach(function (a) { var id = a.getAttribute('href').slice(1); if (spyIds.indexOf(id) < 0 && document.getElementById(id)) spyIds.push(id); });
+  navLinks.forEach(function (a) { var id = a.getAttribute('href').slice(1); if (id !== 'about' && spyIds.indexOf(id) < 0 && document.getElementById(id)) spyIds.push(id); }); // «Über die Veranstaltung» (hero) за замовчуванням не підсвічується
   var navForced = null, spyTick = false;
   function spy() {
     spyTick = false;
@@ -56,7 +56,7 @@
   }
   // після кліку пункт підсвічується одразу, навіть поки сторінка ще плавно прокручується
   navLinks.forEach(function (a) {
-    a.addEventListener('click', function () { navForced = a.getAttribute('href').slice(1); spy(); });
+    a.addEventListener('click', function () { var id = a.getAttribute('href').slice(1); navForced = spyIds.indexOf(id) >= 0 ? id : null; spy(); });
   });
   ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
     window.addEventListener(ev, function () { if (navForced) { navForced = null; } }, { passive: true });

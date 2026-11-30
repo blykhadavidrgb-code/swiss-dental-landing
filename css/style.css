@@ -138,8 +138,10 @@ section[id], div[id="studio"], .hero[id] { scroll-margin-top: calc(var(--header-
 /* Lang */
 .lang { position: relative; }
 .lang__toggle { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 25px; font-weight: 500; }
-.lang__toggle img { transition: transform .2s; }
+.lang__toggle img { width: 20px; height: 20px; transition: transform .2s; }
 .lang.is-open .lang__toggle img { transform: rotate(180deg); }
+/* ховер і відкритий стан: стрілка червона */
+.lang__toggle:hover img, .lang.is-open .lang__toggle img { content: url("../assets/icons/chevron-down-red.svg"); }
 .lang__menu {
   position: absolute; top: calc(100% + 31px); right: 0;
   display: flex; flex-direction: column; gap: 4px; padding: 4px;
@@ -806,6 +808,7 @@ body.menu-open { overflow: hidden; }
   .logo-mobile { display: block; width: 137px; height: 33px; }
   .header__actions { gap: 20px; }
   .lang__toggle { gap: 3px; font-weight: 400; line-height: 1.4; }
+  .lang__toggle img { width: 18px; height: 18px; }
   .lang__menu { top: calc(100% + 14px); right: auto; left: 50%; transform: translateX(-50%); }
   .lang__option { padding: 10px 16px; font-size: 12px; line-height: normal; }
   .burger { display: grid; place-items: center; width: 24px; height: 24px; }
