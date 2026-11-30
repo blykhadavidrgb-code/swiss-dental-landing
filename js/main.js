@@ -66,6 +66,23 @@
   window.addEventListener('load', spy);
   spy();
 
+  /* ---------- Мобайл: закріплена кнопка «Jetzt anmelden» ---------- */
+  // показується внизу екрана, коли кнопки в hero (з плеєром) не видно повністю;
+  // коли доскролили до hero-кнопки — ховається, далі при скролі з'являється знову
+  var floatCta = document.querySelector('[data-float-cta]');
+  var heroCta = document.querySelector('.hero__cta');
+  if (floatCta && heroCta && 'IntersectionObserver' in window) {
+    var floatLink = floatCta.querySelector('a');
+    var setFloat = function (show) {
+      floatCta.classList.toggle('is-visible', show);
+      floatCta.setAttribute('aria-hidden', String(!show));
+      floatLink.tabIndex = show ? 0 : -1;
+    };
+    new IntersectionObserver(function (entries) {
+      setFloat(entries[0].intersectionRatio < 0.98);
+    }, { threshold: [0, 0.5, 0.98, 1] }).observe(heroCta);
+  }
+
   /* ---------- Language dropdown ---------- */
   document.querySelectorAll('[data-lang]').forEach(function (lang) {
     var toggle = lang.querySelector('.lang__toggle');
