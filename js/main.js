@@ -330,10 +330,15 @@
   });
 
   /* ---------- Video modal ---------- */
-  // Відео з анотації макета (Google Drive). Відтворюємо файл напряму у <video> —
-  // без плеєра Google Drive, тож перейти на Drive з попапу неможливо.
+  // Відео з сайту клієнта (swissdentaldesignstudio.ch/expert-lecture). Файл грає напряму у <video> —
+  // без сторонніх плеєрів, тож перейти кудись із попапу неможливо.
+  // Запасні джерела: та сама копія на Google Drive, а якщо й вона недоступна — вбудований плеєр Drive.
   var VIDEO_ID = '1eLwMW0c0WJwvSuQXUHULLJzmZqwjlt2m';
-  var VIDEO_SRC = 'https://drive.usercontent.google.com/download?id=' + VIDEO_ID + '&export=download';
+  var VIDEO_SOURCES = [
+    { src: 'https://swissdentaldesignstudio.ch/sdds-nextjs-assets/videos/video-1.MP4' },
+    // Google віддає файл з Cross-Origin-Resource-Policy: same-site, тому потрібен CORS-запит
+    { src: 'https://drive.usercontent.google.com/download?id=' + VIDEO_ID + '&export=download', cors: true }
+  ];
   var VIDEO_FALLBACK = 'https://drive.google.com/file/d/' + VIDEO_ID + '/preview';
   var modal = document.createElement('div');
   modal.className = 'modal';
@@ -353,19 +358,31 @@
 
   function startVideo() {
     if (screen.querySelector('iframe, video')) return;
+    var attempt = 0;
     var v = document.createElement('video');
-    // CORS-запит обов'язковий: Google віддає файл з Cross-Origin-Resource-Policy: same-site і Access-Control-Allow-Origin: *
-    v.crossOrigin = 'anonymous';
-    v.src = VIDEO_SRC;
     v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('playsinline', '');
     v.setAttribute('controlsList', 'nodownload noremoteplayback');
     v.disablePictureInPicture = true;
     v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    function play() {
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function (err) {
+        // браузер заборонив автозапуск зі звуком — пробуємо без звуку
+        if (err && err.name === 'NotAllowedError') { v.muted = true; v.play().catch(function () {}); }
+      });
+    }
+    function load(i) {
+      var srcObj = VIDEO_SOURCES[i];
+      if (srcObj.cors) v.crossOrigin = 'anonymous'; else v.removeAttribute('crossorigin');
+      v.src = srcObj.src;
+      play();
+    }
     v.addEventListener('error', function () {
-      // запасний варіант, якщо файл недоступний напряму: вбудований плеєр,
-      // кнопку «відкрити в Drive» (правий верхній кут) перекриває прозорий шар
       if (!v.parentNode) return;
+      attempt++;
+      if (attempt < VIDEO_SOURCES.length) { load(attempt); return; }
+      // останній варіант: вбудований плеєр, кнопку «відкрити в Drive» перекриває прозорий шар
       v.remove();
       var f = document.createElement('iframe');
       f.src = VIDEO_FALLBACK; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
@@ -376,8 +393,7 @@
     });
     screen.insertBefore(v, screen.firstChild);
     modal.classList.add('is-playing');
-    var pr = v.play();
-    if (pr && pr.catch) pr.catch(function () { /* браузер заборонив автозапуск зі звуком — пробуємо без звуку */ v.muted = true; v.play().catch(function () {}); });
+    load(0);
   }
   function openVideo() {
     modal.classList.add('is-open');
