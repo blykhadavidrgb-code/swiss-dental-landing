@@ -26,6 +26,46 @@
     a.addEventListener('click', function () { setMenu(false); });
   });
 
+  /* ---------- Зафіксована шапка + активний пункт меню ---------- */
+  var header = document.querySelector('.header');
+  var root = document.documentElement;
+  function syncHeader() {
+    if (!header) return;
+    root.style.setProperty('--header-h', header.offsetHeight + 'px');
+    header.classList.toggle('is-scrolled', window.scrollY > 4);
+  }
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav__item[href^="#"], .mobile-menu__links a[href^="#"]'));
+  var spyIds = [];
+  navLinks.forEach(function (a) { var id = a.getAttribute('href').slice(1); if (spyIds.indexOf(id) < 0 && document.getElementById(id)) spyIds.push(id); });
+  var navForced = null, spyTick = false;
+  function spy() {
+    spyTick = false;
+    syncHeader();
+    if (!spyIds.length) return;
+    var line = (header ? header.offsetHeight : 0) + window.innerHeight * 0.25, current = null;
+    spyIds.forEach(function (id) {
+      var r = document.getElementById(id).getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) current = id;
+    });
+    if (navForced) current = navForced;
+    navLinks.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  // після кліку пункт підсвічується одразу, навіть поки сторінка ще плавно прокручується
+  navLinks.forEach(function (a) {
+    a.addEventListener('click', function () { navForced = a.getAttribute('href').slice(1); spy(); });
+  });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (navForced) { navForced = null; } }, { passive: true });
+  });
+  window.addEventListener('scroll', function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+  window.addEventListener('resize', spy);
+  window.addEventListener('load', spy);
+  spy();
+
   /* ---------- Language dropdown ---------- */
   document.querySelectorAll('[data-lang]').forEach(function (lang) {
     var toggle = lang.querySelector('.lang__toggle');
@@ -273,8 +313,11 @@
   });
 
   /* ---------- Video modal ---------- */
-  // Відео з анотації макета (Google Drive)
-  var VIDEO_SRC = 'https://drive.google.com/file/d/1eLwMW0c0WJwvSuQXUHULLJzmZqwjlt2m/preview';
+  // Відео з анотації макета (Google Drive). Відтворюємо файл напряму у <video> —
+  // без плеєра Google Drive, тож перейти на Drive з попапу неможливо.
+  var VIDEO_ID = '1eLwMW0c0WJwvSuQXUHULLJzmZqwjlt2m';
+  var VIDEO_SRC = 'https://drive.usercontent.google.com/download?id=' + VIDEO_ID + '&export=download';
+  var VIDEO_FALLBACK = 'https://drive.google.com/file/d/' + VIDEO_ID + '/preview';
   var modal = document.createElement('div');
   modal.className = 'modal';
   modal.setAttribute('role', 'dialog');
@@ -293,23 +336,41 @@
 
   function startVideo() {
     if (screen.querySelector('iframe, video')) return;
-    var isFile = /\.(mp4|webm)(\?|$)/i.test(VIDEO_SRC);
-    var el = document.createElement(isFile ? 'video' : 'iframe');
-    el.src = VIDEO_SRC;
-    if (isFile) { el.controls = true; el.autoplay = true; }
-    else { el.allow = 'autoplay; fullscreen'; el.allowFullscreen = true; }
-    screen.insertBefore(el, screen.firstChild);
+    var v = document.createElement('video');
+    // CORS-запит обов'язковий: Google віддає файл з Cross-Origin-Resource-Policy: same-site і Access-Control-Allow-Origin: *
+    v.crossOrigin = 'anonymous';
+    v.src = VIDEO_SRC;
+    v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('playsinline', '');
+    v.setAttribute('controlsList', 'nodownload noremoteplayback');
+    v.disablePictureInPicture = true;
+    v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    v.addEventListener('error', function () {
+      // запасний варіант, якщо файл недоступний напряму: вбудований плеєр,
+      // кнопку «відкрити в Drive» (правий верхній кут) перекриває прозорий шар
+      if (!v.parentNode) return;
+      v.remove();
+      var f = document.createElement('iframe');
+      f.src = VIDEO_FALLBACK; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
+      var shield = document.createElement('span');
+      shield.className = 'modal__shield';
+      screen.insertBefore(shield, screen.firstChild);
+      screen.insertBefore(f, screen.firstChild);
+    });
+    screen.insertBefore(v, screen.firstChild);
     modal.classList.add('is-playing');
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () { /* браузер заборонив автозапуск зі звуком — пробуємо без звуку */ v.muted = true; v.play().catch(function () {}); });
   }
   function openVideo() {
     modal.classList.add('is-open');
     document.body.classList.add('menu-open');
+    startVideo(); // відео запускається одразу при відкритті попапу
   }
   function closeVideo() {
     modal.classList.remove('is-open', 'is-playing');
     document.body.classList.remove('menu-open');
-    var media = screen.querySelector('video, iframe');
-    if (media) media.remove();
+    screen.querySelectorAll('video, iframe, .modal__shield').forEach(function (m) { m.remove(); });
   }
   document.querySelectorAll('[data-video-open]').forEach(function (b) { b.addEventListener('click', openVideo); });
   modal.querySelector('.modal__play').addEventListener('click', startVideo);
@@ -358,7 +419,7 @@
     root.querySelectorAll('[data-popup-scroll]').forEach(function (box) {
       var text = box.querySelector('.popup__text'), bar = box.querySelector('.popup__bar'), thumb = bar && bar.querySelector('span');
       if (!thumb) return;
-      var track = bar.clientHeight - 4;
+      var track = bar.clientHeight;
       var ratio = text.clientHeight / text.scrollHeight;
       thumb.style.display = ratio >= 1 ? 'none' : '';
       var h = Math.max(40, Math.round(track * ratio));
@@ -367,7 +428,7 @@
       // градієнти: зверху — коли текст прокручено, знизу — поки не дійшли до кінця
       box.classList.toggle('is-scrolled', text.scrollTop > 2);
       box.classList.toggle('is-end', text.scrollTop >= max - 2);
-      thumb.style.top = 2 + (max > 0 ? (text.scrollTop / max) * (track - h) : 0) + 'px';
+      thumb.style.top = (max > 0 ? Math.min(1, text.scrollTop / max) * (track - h) : 0) + 'px';
     });
   }
   document.querySelectorAll('[data-popup-scroll]').forEach(function (box) {
@@ -377,7 +438,7 @@
     thumb.addEventListener('pointerdown', function (e) { startY = e.clientY; startTop = text.scrollTop; thumb.setPointerCapture(e.pointerId); });
     thumb.addEventListener('pointermove', function (e) {
       if (startY === null) return;
-      var track = bar.clientHeight - 4 - thumb.offsetHeight;
+      var track = bar.clientHeight - thumb.offsetHeight;
       text.scrollTop = startTop + (e.clientY - startY) * (text.scrollHeight - text.clientHeight) / Math.max(track, 1);
     });
     thumb.addEventListener('pointerup', function () { startY = null; });
