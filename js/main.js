@@ -78,9 +78,38 @@
       floatCta.setAttribute('aria-hidden', String(!show));
       floatLink.tabIndex = show ? 0 : -1;
     };
+    var heroVisible = false, formVisible = false;
+    var updateFloat = function () { setFloat(!heroVisible && !formVisible); };
     new IntersectionObserver(function (entries) {
-      setFloat(entries[0].intersectionRatio < 0.98);
+      heroVisible = entries[0].intersectionRatio >= 0.98; updateFloat();
     }, { threshold: [0, 0.5, 0.98, 1] }).observe(heroCta);
+    // біля форми реєстрації кнопка не потрібна і не перекриває поля
+    var regForm = document.querySelector('[data-form]');
+    if (regForm) new IntersectionObserver(function (entries) {
+      formVisible = entries[0].isIntersecting; updateFloat();
+    }, { rootMargin: '0px 0px -25% 0px' }).observe(regForm);
+  }
+
+  /* ---------- Мобайл: кнопки «Jetzt anmelden» ведуть одразу до форми ---------- */
+  var mobileMq = window.matchMedia('(max-width: 767px)');
+  function scrollToForm(smooth) {
+    var formEl = document.querySelector('[data-form]');
+    if (!formEl) return false;
+    var top = formEl.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#register"]');
+    if (!a || !mobileMq.matches) return;
+    if (scrollToForm(true)) {
+      e.preventDefault();
+      if (history.replaceState) history.replaceState(null, '', '#register');
+    }
+  });
+  // перехід з інших сторінок (…/#register) на мобайлі — теж одразу до форми
+  if (location.hash === '#register' && mobileMq.matches) {
+    window.addEventListener('load', function () { setTimeout(function () { scrollToForm(false); }, 50); });
   }
 
   /* ---------- Language dropdown ---------- */
