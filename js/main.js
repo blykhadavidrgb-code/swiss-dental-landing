@@ -5,10 +5,8 @@
   var BASE = document.currentScript.src.replace(/js\/main\.js.*$/, '');
   var LANG = document.documentElement.lang === 'en' ? 'en' : 'de';
   var T = {
-    de: { slide: 'Bild ', close: 'Schliessen',
-          thanks: 'Vielen Dank!', sent: 'Ihre Anmeldung ist eingegangen. Wir melden uns in Kürze per E-Mail bei Ihnen.' },
-    en: { slide: 'Image ', close: 'Close',
-          thanks: 'Thank you!', sent: 'Your registration has been received. We will contact you by email shortly.' }
+    de: { slide: 'Bild ', close: 'Schliessen', play: 'Video abspielen' },
+    en: { slide: 'Image ', close: 'Close', play: 'Play video' }
   }[LANG];
 
   /* ---------- Mobile menu ---------- */
@@ -113,43 +111,46 @@
   cookies.querySelector('[data-cookies-close]').addEventListener('click', function () { hideCookies(null); });
 
   /* ---------- Video modal ---------- */
-  // Вкажіть посилання на відео (mp4 або embed YouTube/Vimeo) — до того показується заставка з макета
-  var VIDEO_SRC = '';
-  var videoBtn = document.querySelector('[data-video-open]');
+  // Відео з анотації макета (Google Drive)
+  var VIDEO_SRC = 'https://drive.google.com/file/d/1eLwMW0c0WJwvSuQXUHULLJzmZqwjlt2m/preview';
   var modal = document.createElement('div');
   modal.className = 'modal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.innerHTML =
     '<div class="modal__box">' +
-      '<button class="modal__close" type="button" aria-label="' + T.close + '"></button>' +
-      '<div class="modal__poster">' +
-        '<img class="modal__logo" src="' + BASE + 'assets/icons/logo-white.svg" alt="Swiss Dental Design Studio">' +
-        '<span class="play__inner"><img src="' + BASE + 'assets/icons/play.svg" alt="" width="28" height="28"></span>' +
+      '<div class="modal__screen">' +
+        '<button class="modal__close" type="button" aria-label="' + T.close + '"></button>' +
+        '<button class="play modal__play" type="button" aria-label="' + T.play + '">' +
+          '<span class="play__inner"><img src="' + BASE + 'assets/icons/play.svg" alt="" width="28" height="28"></span>' +
+        '</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(modal);
-  var box = modal.querySelector('.modal__box');
+  var screen = modal.querySelector('.modal__screen');
 
+  function startVideo() {
+    if (screen.querySelector('iframe, video')) return;
+    var isFile = /\.(mp4|webm)(\?|$)/i.test(VIDEO_SRC);
+    var el = document.createElement(isFile ? 'video' : 'iframe');
+    el.src = VIDEO_SRC;
+    if (isFile) { el.controls = true; el.autoplay = true; }
+    else { el.allow = 'autoplay; fullscreen'; el.allowFullscreen = true; }
+    screen.insertBefore(el, screen.firstChild);
+    modal.classList.add('is-playing');
+  }
   function openVideo() {
-    if (VIDEO_SRC && !box.querySelector('video, iframe')) {
-      var isFile = /\.(mp4|webm)(\?|$)/i.test(VIDEO_SRC);
-      var el = document.createElement(isFile ? 'video' : 'iframe');
-      el.src = VIDEO_SRC;
-      if (isFile) { el.controls = true; el.autoplay = true; }
-      else { el.allow = 'autoplay; fullscreen'; el.allowFullscreen = true; }
-      box.appendChild(el);
-    }
     modal.classList.add('is-open');
     document.body.classList.add('menu-open');
   }
   function closeVideo() {
-    modal.classList.remove('is-open');
+    modal.classList.remove('is-open', 'is-playing');
     document.body.classList.remove('menu-open');
-    var media = box.querySelector('video, iframe');
+    var media = screen.querySelector('video, iframe');
     if (media) media.remove();
   }
-  videoBtn.addEventListener('click', openVideo);
+  document.querySelectorAll('[data-video-open]').forEach(function (b) { b.addEventListener('click', openVideo); });
+  modal.querySelector('.modal__play').addEventListener('click', startVideo);
   modal.addEventListener('click', function (e) {
     if (e.target === modal || e.target.classList.contains('modal__close')) closeVideo();
   });
@@ -157,6 +158,76 @@
     if (e.key !== 'Escape') return;
     if (modal.classList.contains('is-open')) closeVideo();
     if (menu.classList.contains('is-open')) setMenu(false);
+  });
+
+  /* ---------- Popups: Mehr lesen / Read more, Zahlung ---------- */
+  var openPopupEl = null;
+  function openPopup(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (openPopupEl) closePopup();
+    el.hidden = false;
+    requestAnimationFrame(function () { el.classList.add('is-open'); });
+    el.scrollTop = 0;
+    document.body.classList.add('menu-open');
+    openPopupEl = el;
+    syncBars(el);
+    var c = el.querySelector('.popup__close'); if (c) c.focus({ preventScroll: true });
+  }
+  function closePopup() {
+    var el = openPopupEl; if (!el) return;
+    el.classList.remove('is-open');
+    openPopupEl = null;
+    document.body.classList.remove('menu-open');
+    setTimeout(function () { if (!el.classList.contains('is-open')) el.hidden = true; }, 250);
+  }
+  document.querySelectorAll('[data-popup-open]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); openPopup(a.getAttribute('href').slice(1)); });
+  });
+  document.querySelectorAll('.popup').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (e.target === el || e.target.hasAttribute('data-popup-close')) closePopup();
+    });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openPopupEl) closePopup(); });
+
+  // власний скролбар як у макеті (сірий трек 6px + повзунок)
+  function syncBars(root) {
+    root.querySelectorAll('[data-popup-scroll]').forEach(function (box) {
+      var text = box.querySelector('.popup__text'), bar = box.querySelector('.popup__bar'), thumb = bar && bar.querySelector('span');
+      if (!thumb) return;
+      var track = bar.clientHeight - 4;
+      var ratio = text.clientHeight / text.scrollHeight;
+      thumb.style.display = ratio >= 1 ? 'none' : '';
+      var h = Math.max(40, Math.round(track * ratio));
+      thumb.style.height = h + 'px';
+      var max = text.scrollHeight - text.clientHeight;
+      thumb.style.top = 2 + (max > 0 ? (text.scrollTop / max) * (track - h) : 0) + 'px';
+    });
+  }
+  document.querySelectorAll('[data-popup-scroll]').forEach(function (box) {
+    var text = box.querySelector('.popup__text'), bar = box.querySelector('.popup__bar'), thumb = bar.querySelector('span');
+    text.addEventListener('scroll', function () { syncBars(box.parentNode); });
+    var startY = null, startTop = 0;
+    thumb.addEventListener('pointerdown', function (e) { startY = e.clientY; startTop = text.scrollTop; thumb.setPointerCapture(e.pointerId); });
+    thumb.addEventListener('pointermove', function (e) {
+      if (startY === null) return;
+      var track = bar.clientHeight - 4 - thumb.offsetHeight;
+      text.scrollTop = startTop + (e.clientY - startY) * (text.scrollHeight - text.clientHeight) / Math.max(track, 1);
+    });
+    thumb.addEventListener('pointerup', function () { startY = null; });
+    bar.addEventListener('click', function (e) {
+      if (e.target !== bar) return;
+      var r = bar.getBoundingClientRect();
+      text.scrollTop = (e.clientY - r.top) / r.height * (text.scrollHeight - text.clientHeight);
+    });
+  });
+  window.addEventListener('resize', function () { if (openPopupEl) syncBars(openPopupEl); });
+  // заздалегідь декодуємо фото попапів, щоб вони відкривались без затримки
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.querySelectorAll('.popup img').forEach(function (img) { if (img.decode) img.decode().catch(function () {}); });
+    }, 800);
   });
 
   /* ---------- Registration form ---------- */
@@ -175,9 +246,10 @@
       if (first) first.focus();
       return;
     }
-    // TODO: підключити відправку (fetch на бекенд / CRM) і редірект на сторінку підтвердження
-    form.innerHTML = '<h2 class="form__title">' + T.thanks + '</h2>' +
-      '<p class="form__success">' + T.sent + '</p>';
+    // TODO: підключити відправку даних (fetch на бекенд / CRM).
+    // Після успішної реєстрації показуємо попап з даними для оплати (як у макеті).
+    form.reset();
+    openPopup('popup-payment');
   });
   form.addEventListener('input', function (e) {
     var wrap = e.target.closest('.is-invalid');
