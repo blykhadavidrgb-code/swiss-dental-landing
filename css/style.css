@@ -3,16 +3,17 @@
    Макет: 1440px (desktop) / 375px (mobile)
    ========================================================= */
 
-/* Шрифт HelveticaNeueCyr (комерційний) — покладіть файли у assets/fonts/,
-   поки їх немає, працює системний fallback Helvetica Neue / Arial. */
+/* Шрифт HelveticaNeueCyr (комерційний): використовується, якщо встановлений у системі.
+   Файлів шрифту в проєкті немає, тому без нього працює fallback Helvetica Neue / Arial.
+   Щоб підключити ліцензовані файли — додайте url("../assets/fonts/….woff2") до src. */
 @font-face { font-family: "HelveticaNeueCyr"; font-weight: 300; font-display: swap;
-  src: local("HelveticaNeueCyr-Light"), url("../assets/fonts/HelveticaNeueCyr-Light.woff2") format("woff2"); }
+  src: local("HelveticaNeueCyr-Light"); }
 @font-face { font-family: "HelveticaNeueCyr"; font-weight: 400; font-display: swap;
-  src: local("HelveticaNeueCyr-Roman"), url("../assets/fonts/HelveticaNeueCyr-Roman.woff2") format("woff2"); }
+  src: local("HelveticaNeueCyr-Roman"); }
 @font-face { font-family: "HelveticaNeueCyr"; font-weight: 500; font-display: swap;
-  src: local("HelveticaNeueCyr-Medium"), url("../assets/fonts/HelveticaNeueCyr-Medium.woff2") format("woff2"); }
+  src: local("HelveticaNeueCyr-Medium"); }
 @font-face { font-family: "HelveticaNeueCyr"; font-weight: 700; font-display: swap;
-  src: local("HelveticaNeueCyr-Bold"), url("../assets/fonts/HelveticaNeueCyr-Bold.woff2") format("woff2"); }
+  src: local("HelveticaNeueCyr-Bold"); }
 
 :root {
   --black: #1e1e23;
