@@ -78,8 +78,13 @@
       floatCta.setAttribute('aria-hidden', String(!show));
       floatLink.tabIndex = show ? 0 : -1;
     };
-    var heroVisible = false, formVisible = false;
-    var updateFloat = function () { setFloat(!heroVisible && !formVisible); };
+    var heroVisible = false, formVisible = false, footVisible = false;
+    var updateFloat = function () { setFloat(!heroVisible && !formVisible && !footVisible); };
+    // унизу футера кнопка не перекриває юридичні посилання й «Cookie-Einstellungen»
+    var footBottom = document.querySelector('.footer__bottom');
+    if (footBottom) new IntersectionObserver(function (entries) {
+      footVisible = entries[0].isIntersecting; updateFloat();
+    }).observe(footBottom);
     new IntersectionObserver(function (entries) {
       heroVisible = entries[0].intersectionRatio >= 0.98; updateFloat();
     }, { threshold: [0, 0.5, 0.98, 1] }).observe(heroCta);
