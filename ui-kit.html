@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>UI Kit – Swiss Dental Design Studio</title>
+  <link rel="stylesheet" href="css/style.css?v=2612010805">
+  <style>
+    /* ---------- Оформлення самої сторінки UI-кіта (не впливає на сайт) ---------- */
+    body.kit { display: block; background: var(--grey-50); }
+    .kit-top {
+      position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .92);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--grey-100);
+    }
+    .kit-top__in { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
+    .kit-top__logo img { width: 137px; height: auto; }
+    .kit-top__badge { padding: 4px 10px; border-radius: 64px; background: var(--red-light); color: var(--red); font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .kit-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+    .kit-nav::-webkit-scrollbar { display: none; }
+    .kit-nav a { padding: 6px 12px; border-radius: 64px; font-size: 14px; white-space: nowrap; color: var(--black-80); transition: background-color .2s; }
+    .kit-nav a:hover { background: var(--red-light); color: #000; }
+
+    .kit-main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 120px; display: flex; flex-direction: column; gap: 72px; }
+    .kit-intro h1 { font-size: 48px; line-height: 1.1; font-weight: 700; }
+    .kit-intro p { max-width: 760px; margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--black-80); }
+    .kit-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .kit-legend span { padding: 4px 10px; border-radius: 64px; background: #fff; border: 1px solid var(--grey-100); font-size: 12px; color: var(--black-80); }
+
+    .kit-sec { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 80px; }
+    .kit-sec__title { display: flex; align-items: baseline; gap: 12px; font-size: 32px; line-height: 1.2; font-weight: 700; }
+    .kit-sec__title small { font-size: 14px; font-weight: 500; color: var(--red); }
+    .kit-sec__lead { margin-top: -10px; font-size: 15px; line-height: 1.5; color: var(--black-60); max-width: 760px; }
+
+    .kit-card { background: #fff; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 0 8px rgba(0, 0, 0, .04); }
+    .kit-comp + .kit-comp { padding-top: 24px; border-top: 1px solid var(--grey-100); }
+    .kit-comp { display: flex; flex-direction: column; gap: 14px; }
+    .kit-comp__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+    .kit-comp__head h3 { font-size: 18px; font-weight: 700; }
+    .kit-comp__head code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 3px 8px; border-radius: 6px; background: var(--grey-50); color: var(--grey-500); }
+    .kit-comp__where { flex-basis: 100%; font-size: 13px; line-height: 1.5; color: var(--black-60); }
+
+    .kit-states { display: flex; flex-wrap: wrap; gap: 14px; }
+    .kit-states--col { flex-direction: column; }
+    .kit-state { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .kit-stage {
+      position: relative; display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 20px 24px;
+      border-radius: 16px; background: var(--grey-50);
+      background-image: radial-gradient(rgba(30, 30, 35, .06) 1px, transparent 1px); background-size: 14px 14px;
+    }
+    .kit-stage--white { background-color: #fff; border: 1px solid var(--grey-100); }
+    .kit-stage--dark { background-color: #000; background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px); color: var(--grey-light); }
+    .kit-stage--studio { background-color: var(--black); background-image: none; color: #fff; }
+    .kit-stage--photo { background: url("assets/img/klovanets-2.webp") center 30% / cover; min-height: 140px; min-width: 200px; }
+    .kit-stage--overlay { background: rgba(0, 0, 0, .36) url("assets/img/hero-bg.webp") center / cover; background-blend-mode: multiply; }
+    .kit-stage--top { align-items: flex-start; }
+    .kit-stage--wide { width: 100%; }
+    .kit-state figcaption { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--black); }
+    .kit-state figcaption::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--grey-200); }
+    .kit-state figcaption.is-hover::before { background: #f49e34; }
+    .kit-state figcaption.is-active::before { background: var(--red); }
+    .kit-state figcaption.is-focus::before { background: #5b8def; }
+    .kit-state figcaption.is-off::before { background: var(--grey-100); }
+    .kit-state figcaption small { font-weight: 400; color: var(--black-60); }
+
+    /* компоненти поза своїм звичним контейнером */
+    .kit .nav, .kit .legal__toc { display: flex; }
+    .kit .legal__toc { display: block; position: static; }
+    .kit .lang__menu { right: auto; left: 50%; transform: translateX(-50%); }
+    .kit .field { width: 250px; max-width: 100%; }
+    .kit .field--wide { width: 340px; }
+    .kit .acc-wrap { width: 100%; max-width: 900px; }
+    .kit .phone-stage { min-height: 330px; }
+    .kit .phone-stage .field { width: 300px; }
+    .kit .legal__sec p { font-size: 16px; }
+    .kit .cookies__close, .kit .popup__close, .kit .modal__close { position: relative; inset: auto; }
+    .kit .mobile-menu__links a { display: inline-block; }
+    .kit-stage .footer__nav { gap: 0; }
+
+    /* ---------- Кольори ---------- */
+    .kit-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .kit-color { border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--grey-100); display: flex; flex-direction: column; }
+    .kit-color__sw { height: 92px; position: relative; background-image: linear-gradient(45deg, #eee 25%, transparent 25%, transparent 75%, #eee 75%), linear-gradient(45deg, #eee 25%, transparent 25%, transparent 75%, #eee 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+    .kit-color__sw::before { content: ""; position: absolute; inset: 0; background: var(--c); }
+    .kit-color__body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; }
+    .kit-color__name { font-size: 14px; font-weight: 700; }
+    .kit-color__val { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--grey-500); }
+    .kit-color__use { margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--black-60); }
+    .kit-sub { font-size: 15px; font-weight: 700; margin: 6px 0 -4px; color: var(--black-80); }
+    .kit-gradients { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+    /* ---------- Типографіка ---------- */
+    .kit-weights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kit-weight { padding: 22px; border-radius: 16px; background: var(--grey-50); display: flex; flex-direction: column; gap: 6px; }
+    .kit-weight b { font-size: 56px; line-height: 1; color: #000; }
+    .kit-weight span { font-size: 13px; color: var(--black-60); }
+    .kit-type { width: 100%; border-collapse: collapse; }
+    .kit-type td { padding: 18px 12px; border-top: 1px solid var(--grey-100); vertical-align: middle; }
+    .kit-type tr:first-child td { border-top: 0; }
+    .kit-type__meta { width: 230px; }
+    .kit-type__meta b { display: block; font-size: 14px; font-weight: 700; }
+    .kit-type__meta code { display: block; margin-top: 4px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--grey-500); }
+    .kit-type__meta span { display: block; margin-top: 2px; font-size: 12px; color: var(--black-60); }
+    .kit-type__sample { color: var(--black); overflow-wrap: anywhere; }
+    .kit-font { padding: 22px; border-radius: 16px; background: var(--grey-50); font-size: 14px; line-height: 1.6; color: var(--black-80); }
+    .kit-font code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--black); }
+
+    .kit-foot { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; font-size: 13px; color: var(--black-60); }
+
+    @media (max-width: 767px) {
+      .kit-top__in { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
+      .kit-nav { margin-left: 0; width: 100%; order: 3; }
+      .kit-main { padding: 32px 16px 80px; gap: 56px; }
+      .kit-intro h1 { font-size: 34px; }
+      .kit-sec__title { font-size: 26px; flex-wrap: wrap; }
+      .kit-card { padding: 18px; border-radius: 18px; }
+      .kit-states { gap: 10px; }
+      .kit-state { flex: 1 1 100%; }
+      .kit-states--compact .kit-state { flex: 1 1 140px; }
+      .kit-states--col .kit-state { flex: none; }
+      .kit-stage { padding: 16px; }
+      .kit-weights { grid-template-columns: repeat(2, 1fr); }
+      .kit-stage--photo { min-width: 0; }
+      .kit-weight b { font-size: 44px; }
+      .kit-type tr { display: flex; flex-direction: column; border-top: 1px solid var(--grey-100); }
+      .kit-type tr:first-child { border-top: 0; }
+      .kit-type td { border: 0; padding: 12px 0 0; }
+      .kit-type td:last-child { padding-bottom: 14px; }
+      .kit-type__meta { width: auto; }
+      .kit .field, .kit .phone-stage .field, .kit .field--wide { width: 100%; }
+    }
+  </style>
+</head>
+<body class="kit">
+
+<header class="kit-top">
+  <div class="kit-top__in">
+    <a class="kit-top__logo" href="./" aria-label="Zur Website"><img src="assets/icons/logo.svg" alt="Swiss Dental Design Studio" width="182" height="44"></a>
+    <span class="kit-top__badge">UI Kit</span>
+    <nav class="kit-nav" aria-label="UI Kit">
+      <a href="#colors">Кольори</a>
+      <a href="#type">Типографіка</a>
+      <a href="#buttons">Кнопки</a>
+      <a href="#nav">Навігація</a>
+      <a href="#media">Слайдер</a>
+      <a href="#program">Програма</a>
+      <a href="#form">Форма</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#close">Закриття вікон</a>
+      <a href="#footer">Футер</a>
+      <a href="#legal">Юридичні сторінки</a>
+    </nav>
+  </div>
+</header>
+
+<main class="kit-main">
+
+  <div class="kit-intro">
+    <h1>UI Kit · Swiss Dental</h1>
+    <p>Усі інтерактивні елементи лендингу в усіх станах. Тут використано ті самі стилі, що й на сайті (<code>css/style.css</code>): стани hover, active і focus «заморожуються» автоматично з тих самих CSS-правил, тож сторінка завжди відповідає сайту. Елементи можна чіпати: наведення, клік і фокус працюють так само, як на сайті. Елементи, які мають лише один стан, не показано.</p>
+    <div class="kit-legend">
+      <span>● Default</span><span style="color:#c17410">● Hover</span><span style="color:var(--red)">● Active / Open / Selected</span><span style="color:#3d6fd6">● Focus</span><span style="color:var(--grey-300)">● Disabled</span>
+    </div>
+  </div>
+
+  <!-- ================= COLORS ================= -->
+  <section class="kit-sec" id="colors">
+    <h2 class="kit-sec__title">Кольори</h2>
+    <div class="kit-card">
+      <p class="kit-sub">Бренд і основні</p>
+      <div class="kit-colors">
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#e6000f"></div><div class="kit-color__body"><span class="kit-color__name">Red</span><span class="kit-color__val">#E6000F · --red</span><span class="kit-color__use">Головні кнопки, акценти в заголовках, активні стани, посилання</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#d2000e"></div><div class="kit-color__body"><span class="kit-color__name">Red Hover</span><span class="kit-color__val">#D2000E</span><span class="kit-color__use">Hover і натискання червоних кнопок, Play, чекбокса, перемикача; hover посилань футера</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#fff6f6"></div><div class="kit-color__body"><span class="kit-color__name">Red Light</span><span class="kit-color__val">#FFF6F6 · --red-light</span><span class="kit-color__use">Hover/active пунктів меню, hover контурних кнопок, хрестик cookies</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#1e1e23"></div><div class="kit-color__body"><span class="kit-color__name">Black</span><span class="kit-color__val">#1E1E23 · --black</span><span class="kit-color__use">Основний текст, темна кнопка, блок «Über uns»</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#000"></div><div class="kit-color__body"><span class="kit-color__name">Pure Black</span><span class="kit-color__val">#000000</span><span class="kit-color__use">Футер, великі заголовки, hover темної кнопки</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#fff"></div><div class="kit-color__body"><span class="kit-color__name">White</span><span class="kit-color__val">#FFFFFF</span><span class="kit-color__use">Фон сторінки, картки, поля форми, текст на темному</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#f49e34"></div><div class="kit-color__body"><span class="kit-color__name">Orange Glow</span><span class="kit-color__val">#F49E34</span><span class="kit-color__use">Лише декоративні розмиті плями на фоні</span></div></div>
+      </div>
+
+      <p class="kit-sub">Текст (прозорість від Black)</p>
+      <div class="kit-colors">
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(30,30,35,.8)"></div><div class="kit-color__body"><span class="kit-color__name">Black 80</span><span class="kit-color__val">rgba(30,30,35,.8) · --black-80</span><span class="kit-color__use">Основний абзацний текст, підписи полів</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(30,30,35,.6)"></div><div class="kit-color__body"><span class="kit-color__name">Black 60</span><span class="kit-color__val">rgba(30,30,35,.6) · --black-60</span><span class="kit-color__use">Другорядний текст, час у програмі, згода у формі</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(30,30,35,.4)"></div><div class="kit-color__body"><span class="kit-color__name">Black 40</span><span class="kit-color__val">rgba(30,30,35,.4)</span><span class="kit-color__use">Зміст на юридичних сторінках, текст неактивної кнопки</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(255,255,255,.4)"></div><div class="kit-color__body"><span class="kit-color__name">White 40</span><span class="kit-color__val">rgba(255,255,255,.4)</span><span class="kit-color__use">Копірайт і юридичні посилання у футері (hover: White 50)</span></div></div>
+      </div>
+
+      <p class="kit-sub">Сірі</p>
+      <div class="kit-colors">
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#f6f6f6"></div><div class="kit-color__body"><span class="kit-color__name">Grey 50</span><span class="kit-color__val">#F6F6F6 · --grey-50</span><span class="kit-color__use">Фон блоку спікерів, іконок, категорій cookies</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#f0f0f2"></div><div class="kit-color__body"><span class="kit-color__name">Grey Light</span><span class="kit-color__val">#F0F0F2 · --grey-light</span><span class="kit-color__use">Текст у футері</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#e6e6e8"></div><div class="kit-color__body"><span class="kit-color__name">Grey Disabled</span><span class="kit-color__val">#E6E6E8</span><span class="kit-color__use">Фон неактивної кнопки</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#e1e1e1"></div><div class="kit-color__body"><span class="kit-color__name">Grey 100</span><span class="kit-color__val">#E1E1E1 · --grey-100</span><span class="kit-color__use">Рамки полів і чекбокса, хрестик попапа</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#d4d4d8"></div><div class="kit-color__body"><span class="kit-color__name">Switch Off</span><span class="kit-color__val">#D4D4D8 → hover #C4C4C8</span><span class="kit-color__use">Вимкнений перемикач cookies</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#bdbdbd"></div><div class="kit-color__body"><span class="kit-color__name">Grey 200</span><span class="kit-color__val">#BDBDBD · --grey-200</span><span class="kit-color__use">Hover рамки полів і чекбокса, текст на темному</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#a3a3a3"></div><div class="kit-color__body"><span class="kit-color__name">Grey 300</span><span class="kit-color__val">#A3A3A3 · --grey-300</span><span class="kit-color__use">Плейсхолдери, код країни у списку</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:#4b4b4b"></div><div class="kit-color__body"><span class="kit-color__name">Grey 500</span><span class="kit-color__val">#4B4B4B · --grey-500</span><span class="kit-color__use">Заголовок форми</span></div></div>
+      </div>
+
+      <p class="kit-sub">Службові кольори станів</p>
+      <div class="kit-colors">
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(230,0,15,.4)"></div><div class="kit-color__body"><span class="kit-color__name">Focus Border</span><span class="kit-color__val">rgba(230,0,15,.4)</span><span class="kit-color__use">Рамка поля у фокусі + світіння rgba(230,0,15,.08) 3px</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(230,0,15,.12)"></div><div class="kit-color__body"><span class="kit-color__name">Red Line 12</span><span class="kit-color__val">rgba(230,0,15,.12)</span><span class="kit-color__use">Рамка бейджа-«пілюлі» над заголовками</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:rgba(0,0,0,.36)"></div><div class="kit-color__body"><span class="kit-color__name">Overlay</span><span class="kit-color__val">rgba(0,0,0,.36)</span><span class="kit-color__use">Затемнення під відео і попапами</span></div></div>
+      </div>
+
+      <p class="kit-sub">Градієнти</p>
+      <div class="kit-gradients">
+        <div class="kit-color"><div class="kit-color__sw" style="--c:radial-gradient(circle,rgba(230,0,15,0) 0,rgba(255,71,83,.4) 100%)"></div><div class="kit-color__body"><span class="kit-color__name">Play Ring</span><span class="kit-color__val">radial · rgba(255,71,83,.4)</span><span class="kit-color__use">Пульсуюче кільце кнопки відео</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:radial-gradient(circle at 50% 50%,rgba(230,0,15,.55),rgba(230,0,15,0) 70%),radial-gradient(circle at 85% 30%,rgba(244,158,52,.45),rgba(244,158,52,0) 55%)"></div><div class="kit-color__body"><span class="kit-color__name">Glow Blobs</span><span class="kit-color__val">#E6000F / #F49E34 · radial</span><span class="kit-color__use">Розмиті плями за блоками</span></div></div>
+        <div class="kit-color"><div class="kit-color__sw" style="--c:linear-gradient(to bottom,#e6000f,rgba(128,0,8,.1) 87%)"></div><div class="kit-color__body"><span class="kit-color__name">404</span><span class="kit-color__val">#E6000F → rgba(128,0,8,.1)</span><span class="kit-color__use">Великі цифри «404» на сторінці помилки</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TYPOGRAPHY ================= -->
+  <section class="kit-sec" id="type">
+    <h2 class="kit-sec__title">Типографіка</h2>
+    <div class="kit-card">
+      <div class="kit-font">Шрифт: <b>HelveticaNeueCyr</b> (як у макеті). Fallback: <code>"Helvetica Neue", Helvetica, Arial, sans-serif</code>. Комерційний шрифт підхоплюється, якщо встановлений у системі; щоб він був у всіх відвідувачів, потрібно додати ліцензовані файли <code>.woff2</code> в <code>assets/fonts/</code>.</div>
+      <div class="kit-weights">
+        <div class="kit-weight" style="font-weight:300"><b>Aa</b><span>300 · Light</span></div>
+        <div class="kit-weight" style="font-weight:400"><b>Aa</b><span>400 · Regular</span></div>
+        <div class="kit-weight" style="font-weight:500"><b>Aa</b><span>500 · Medium</span></div>
+        <div class="kit-weight" style="font-weight:700"><b>Aa</b><span>700 · Bold</span></div>
+      </div>
+      <table class="kit-type">
+        <tr><td class="kit-type__meta"><b>Display / Hero</b><code>62 / 110% · 500</code><span>Mobile 32 · Hero, заголовок юр. сторінок</span></td><td class="kit-type__sample" style="font-size:clamp(32px,5vw,62px);line-height:1.1;font-weight:500;color:#000">Erfolgreiche Therapie <span class="text-red">braucht Diagnose</span></td></tr>
+        <tr><td class="kit-type__meta"><b>H1 Section XL</b><code>64 / 110% · 700</code><span>Mobile 36 · «Unser Programm», 404</span></td><td class="kit-type__sample" style="font-size:clamp(36px,5vw,64px);line-height:1.1;font-weight:700">Unser Programm</td></tr>
+        <tr><td class="kit-type__meta"><b>H1 Studio</b><code>55 / 120% · 700</code><span>Mobile 32 · блок «Über uns»</span></td><td class="kit-type__sample" style="font-size:clamp(32px,4.4vw,55px);line-height:1.2;font-weight:700">Swiss Dental <span style="color:var(--black-60)">Design Studio</span></td></tr>
+        <tr><td class="kit-type__meta"><b>H1 Register</b><code>50 / 120% · 700</code><span>Mobile 30 · блок реєстрації</span></td><td class="kit-type__sample" style="font-size:clamp(30px,4vw,50px);line-height:1.2;font-weight:700">Fortbildungsveranstaltung</td></tr>
+        <tr><td class="kit-type__meta"><b>H2</b><code>44 / 110% · 700</code><span>Mobile 28–32 · ім'я спікера, «Was erwartet Sie»</span></td><td class="kit-type__sample" style="font-size:clamp(28px,3.6vw,44px);line-height:1.1;font-weight:700">Dr. Andriy Klovanets</td></tr>
+        <tr><td class="kit-type__meta"><b>H2 Popup</b><code>38 / 110% · 700</code><span>Ім'я у попапі спікера</span></td><td class="kit-type__sample" style="font-size:clamp(26px,3vw,38px);line-height:1.1;font-weight:700">Dr. Andrii Salamakha</td></tr>
+        <tr><td class="kit-type__meta"><b>H3 Form</b><code>32 / 140% · 700</code><span>Mobile 28 · заголовок форми</span></td><td class="kit-type__sample" style="font-size:clamp(28px,2.6vw,32px);line-height:1.4;font-weight:700;color:var(--grey-500)">Sichere deinen Platz</td></tr>
+        <tr><td class="kit-type__meta"><b>H4 Legal</b><code>24 / 110% · 700</code><span>Mobile 20 · розділи юр. сторінок</span></td><td class="kit-type__sample" style="font-size:24px;line-height:1.1;font-weight:700">1. Allgemeine Hinweise</td></tr>
+        <tr><td class="kit-type__meta"><b>Title M</b><code>20 · 500</code><span>Mobile 16 · пункт програми</span></td><td class="kit-type__sample" style="font-size:20px;font-weight:500">Boarding am Bootssteg bei Samigo</td></tr>
+        <tr><td class="kit-type__meta"><b>Title S</b><code>18 / 120% · 500</code><span>Mobile 16 · фічі, cookies, дата</span></td><td class="kit-type__sample" style="font-size:18px;line-height:1.2;font-weight:500;letter-spacing:.2px">Funktionelle Diagnostik nach Prof. Rudolf Slavicek</td></tr>
+        <tr><td class="kit-type__meta"><b>Button L</b><code>18 / 24 · 500</code><span>Mobile 14 · великі кнопки</span></td><td class="kit-type__sample" style="font-size:18px;line-height:24px;font-weight:500">Jetzt anmelden</td></tr>
+        <tr><td class="kit-type__meta"><b>Body L</b><code>18 / 150% · 400</code><span>Mobile 14 · лід hero, текст спікерів</span></td><td class="kit-type__sample" style="font-size:18px;line-height:1.5;color:var(--black-80)">Ein inspirierender Event mit führenden <b style="color:var(--black)">Experten</b>, <b style="color:var(--black)">Live-Cases</b> und praktischen Einblicken.</td></tr>
+        <tr><td class="kit-type__meta"><b>Body M</b><code>16 / 150% · 400</code><span>Mobile 14 · основні абзаци</span></td><td class="kit-type__sample" style="font-size:16px;line-height:1.5;color:var(--black-80)">Digitale Zusammenarbeit zwischen Zahnarzt und Dentallabor.</td></tr>
+        <tr><td class="kit-type__meta"><b>Navigation</b><code>15 / 140% · 400</code><span>Меню в шапці</span></td><td class="kit-type__sample" style="font-size:15px;line-height:1.4">Über die Veranstaltung · Referenten · Unser Programm</td></tr>
+        <tr><td class="kit-type__meta"><b>Body S</b><code>14 / 150% · 400</code><span>Mobile 12 · чипи, поля, кнопки S</span></td><td class="kit-type__sample" style="font-size:14px;line-height:1.5">12/09/2026 · 15:00–21:00 · Eventschiff auf dem Zürichsee</td></tr>
+        <tr><td class="kit-type__meta"><b>Body S Light</b><code>14 / 150% · 300</code><span>Mobile 12 / 400 · опис фіч</span></td><td class="kit-type__sample" style="font-size:14px;line-height:1.5;font-weight:300;color:var(--black-80)">Innovation, Inspiration und kulinarischer Genuss in einzigartiger Atmosphäre</td></tr>
+        <tr><td class="kit-type__meta"><b>Label</b><code>13 · 500</code><span>Підписи полів форми</span></td><td class="kit-type__sample" style="font-size:13px;font-weight:500;color:var(--black-80)">Vor- und Nachname<span class="text-red">*</span></td></tr>
+        <tr><td class="kit-type__meta"><b>Caption</b><code>12 / 150% · 400</code><span>Згода у формі, «Immer aktiv»</span></td><td class="kit-type__sample" style="font-size:12px;line-height:1.5;color:var(--black-60)">Ich stimme der Nutzung meiner Daten für Events von Swiss Dental Design Studio zu.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= BUTTONS ================= -->
+  <section class="kit-sec" id="buttons">
+    <h2 class="kit-sec__title">Кнопки</h2>
+    <div class="kit-card">
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Основна червона · L</h3><code>.btn.btn--red.btn--lg</code><p class="kit-comp__where">Hero «Jetzt anmelden», кнопка відправки форми, закріплена кнопка на мобільному, 404. Disabled: форма, поки не заповнені обов'язкові поля.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage"><a class="btn btn--red btn--lg">Jetzt anmelden <img src="assets/icons/chevron-right-btn.svg" alt="" width="22" height="22"></a></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><a class="btn btn--red btn--lg st-hover">Jetzt anmelden <img src="assets/icons/chevron-right-btn.svg" alt="" width="22" height="22"></a></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><button class="btn btn--red btn--lg" disabled><span>Jetzt <b style="font-weight:700">anmelden</b></span> <img src="assets/icons/chevron-right-btn2.svg" alt="" width="22" height="22"></button></div><figcaption class="is-off">Disabled</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Червона · XS</h3><code>.btn.btn--red.btn--xs</code><p class="kit-comp__where">Банер cookies: «Alle akzeptieren», «Auswahl speichern».</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage"><button class="btn btn--red btn--xs" type="button">Alle akzeptieren</button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><button class="btn btn--red btn--xs st-hover" type="button">Alle akzeptieren</button></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Темна · S</h3><code>.btn.btn--dark.btn--sm</code><p class="kit-comp__where">Шапка «Jetzt Platz sichern», мобільне меню.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage"><a class="btn btn--dark btn--sm">Jetzt Platz sichern <img src="assets/icons/chevron-right-white.svg" alt="" width="18" height="18"></a></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><a class="btn btn--dark btn--sm st-hover">Jetzt Platz sichern <img src="assets/icons/chevron-right-white.svg" alt="" width="18" height="18"></a></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Біла контурна · L</h3><code>.btn.btn--outline.btn--lg</code><p class="kit-comp__where">Темний блок «Über uns».</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--studio"><a class="btn btn--outline btn--lg">Jetzt anmelden <img src="assets/icons/chevron-right-outline.svg" alt="" width="22" height="22"></a></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--studio"><a class="btn btn--outline btn--lg st-hover">Jetzt anmelden <img src="assets/icons/chevron-right-outline.svg" alt="" width="22" height="22"></a></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Червона контурна · XS</h3><code>.btn.btn--line.btn--xs</code><p class="kit-comp__where">Банер cookies: «Nur notwendige Cookies», «Cookie-Einstellungen».</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage"><button class="btn btn--line btn--xs" type="button">Cookie-Einstellungen</button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><button class="btn btn--line btn--xs st-hover" type="button">Cookie-Einstellungen</button></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Червона контурна · L (404)</h3><code>.btn.btn--outline-red.btn--lg</code><p class="kit-comp__where">Сторінка 404: «Zur Startseite».</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><a class="btn btn--outline-red btn--lg">Zur Startseite</a></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><a class="btn btn--outline-red btn--lg st-hover">Zur Startseite</a></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Кнопка відео</h3><code>.play</code><p class="kit-comp__where">Hero. Кільце постійно м'яко пульсує (вимикається, якщо в системі ввімкнено «зменшити рух»); при наведенні червоне коло трохи темнішає.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage"><button class="play" type="button" aria-label="Video"><span class="play__inner"><img src="assets/icons/play.svg" alt="" width="28" height="28"></span></button></div><figcaption>Default (пульсує)</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><button class="play st-hover" type="button" aria-label="Video"><span class="play__inner"><img src="assets/icons/play.svg" alt="" width="28" height="28"></span></button></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NAVIGATION ================= -->
+  <section class="kit-sec" id="nav">
+    <h2 class="kit-sec__title">Навігація</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Пункт меню в шапці</h3><code>.nav__item</code><p class="kit-comp__where">Active вмикається автоматично для розділу, який зараз на екрані (Referenten, Unser Programm, Über uns).</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="nav"><a class="nav__item">Referenten</a></nav></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="nav"><a class="nav__item st-hover">Referenten</a></nav></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="nav"><a class="nav__item is-active">Referenten</a></nav></div><figcaption class="is-active">Active (поточний розділ)</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Пункт мобільного меню</h3><code>.mobile-menu__links a</code><p class="kit-comp__where">Мобільне меню (бургер).</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="mobile-menu__links"><a>Unser Programm</a></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="mobile-menu__links"><a class="is-active">Unser Programm</a></div></div><figcaption class="is-active">Active / Pressed</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Перемикач мови</h3><code>.lang</code><p class="kit-comp__where">Шапка і мобільне меню. Стрілка: сіра → червона при наведенні та у відкритому стані (повертається на 180°). У списку активна мова підсвічена.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="lang"><button class="lang__toggle" type="button">DE <span class="lang__arrow" aria-hidden="true"></span></button></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="lang"><button class="lang__toggle st-hover" type="button">DE <span class="lang__arrow" aria-hidden="true"></span></button></div></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white kit-stage--top" style="min-height:170px"><div class="lang is-open"><button class="lang__toggle" type="button">DE <span class="lang__arrow" aria-hidden="true"></span></button><div class="lang__menu"><a class="lang__option is-active">DE</a><a class="lang__option">EN</a></div></div></div><figcaption class="is-active">Open · активна мова</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white kit-stage--top" style="min-height:170px"><div class="lang is-open"><button class="lang__toggle" type="button">DE <span class="lang__arrow" aria-hidden="true"></span></button><div class="lang__menu"><a class="lang__option is-active">DE</a><a class="lang__option st-hover">EN</a></div></div></div><figcaption class="is-hover">Open · hover пункту</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Посилання спікера</h3><code>.speaker-link</code><p class="kit-comp__where">Блок спікерів: VieSID, профіль, YouTube, Facebook. Відкриваються в новій вкладці. При наведенні червоніє лише текст.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage"><a class="speaker-link"><span class="speaker-link__icon"><img src="assets/icons/cap.svg" alt="" width="18" height="18"></span><span class="speaker-link__btn">Dozent an der VieSID <img src="assets/icons/external.svg" alt="" width="12" height="12"></span></a></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><a class="speaker-link st-hover"><span class="speaker-link__icon"><img src="assets/icons/cap.svg" alt="" width="18" height="18"></span><span class="speaker-link__btn">Dozent an der VieSID <img src="assets/icons/external.svg" alt="" width="12" height="12"></span></a></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEDIA ================= -->
+  <section class="kit-sec" id="media">
+    <h2 class="kit-sec__title">Слайдер</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Стрілки слайдера</h3><code>.slider__btn</code><p class="kit-comp__where">Фото спікерів і попапи. Слайдер зациклений, тому стрілки завжди активні.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--photo"><button class="slider__btn" type="button" aria-label="Weiter"><img src="assets/icons/slider-next.svg" alt="" width="20" height="20"></button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--photo"><button class="slider__btn st-hover" type="button" aria-label="Weiter"><img src="assets/icons/slider-next.svg" alt="" width="20" height="20"></button></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Пагінація</h3><code>.slider__dot</code><p class="kit-comp__where">Ромбики під фото: поточний слайд червоний.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--photo"><div class="slider__dots"><span class="slider__dot"></span></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--photo"><div class="slider__dots"><span class="slider__dot is-active"></span></div></div><figcaption class="is-active">Active</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--photo"><div class="slider__dots"><span class="slider__dot is-active"></span><span class="slider__dot"></span><span class="slider__dot"></span><span class="slider__dot"></span></div></div><figcaption>У групі</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAM ================= -->
+  <section class="kit-sec" id="program">
+    <h2 class="kit-sec__title">Програма (акордеон)</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Пункт програми</h3><code>.acc-item</code><p class="kit-comp__where">За замовчуванням усі пункти закриті; відкритим може бути лише один. На мобільному стрілка має власну іконку. Клікніть, щоб перевірити.</p></div>
+        <div class="kit-states kit-states--col">
+          <figure class="kit-state"><div class="kit-stage acc-wrap-stage"><div class="acc-wrap"><div class="acc-item" data-kit-acc><button class="acc-item__head" type="button" aria-expanded="false"><span class="acc-item__time">15:00 Uhr</span><span class="acc-item__title">Boarding am Bootssteg bei Samigo (Zürich-Enge)</span><span class="acc-item__arrow"></span></button><div class="acc-item__panel"><p class="acc-item__text"><b>Welcome-Drink &amp; Apéro</b>. Zentrale Lage mit <b>Parkplätzen</b> und ausgezeichneter <b>Anbindung</b> an den öffentlichen <b>Verkehr</b>.</p></div></div></div></div><figcaption>Closed · Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><div class="acc-wrap"><div class="acc-item" data-kit-acc><button class="acc-item__head st-hover" type="button" aria-expanded="false"><span class="acc-item__time">15:00 Uhr</span><span class="acc-item__title">Boarding am Bootssteg bei Samigo (Zürich-Enge)</span><span class="acc-item__arrow"></span></button><div class="acc-item__panel"><p class="acc-item__text"><b>Welcome-Drink &amp; Apéro</b>. Zentrale Lage mit <b>Parkplätzen</b> und ausgezeichneter <b>Anbindung</b> an den öffentlichen <b>Verkehr</b>.</p></div></div></div></div><figcaption class="is-hover">Closed · Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><div class="acc-wrap"><div class="acc-item is-open" data-kit-acc><button class="acc-item__head" type="button" aria-expanded="true"><span class="acc-item__time">15:00 Uhr</span><span class="acc-item__title">Boarding am Bootssteg bei Samigo (Zürich-Enge)</span><span class="acc-item__arrow"></span></button><div class="acc-item__panel"><p class="acc-item__text"><b>Welcome-Drink &amp; Apéro</b>. Zentrale Lage mit <b>Parkplätzen</b> und ausgezeichneter <b>Anbindung</b> an den öffentlichen <b>Verkehr</b>.</p></div></div></div></div><figcaption class="is-active">Open</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FORM ================= -->
+  <section class="kit-sec" id="form">
+    <h2 class="kit-sec__title">Форма</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Текстове поле</h3><code>.field__input</code><p class="kit-comp__where">Ім'я, практика, email. Заповнений текст стає Medium. Error з'являється після спроби відправити з незаповненим полем.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Vor- und Nachname<i>*</i></span><input class="field__input" type="text" placeholder="Oliver Vollenweider"></label></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Vor- und Nachname<i>*</i></span><input class="field__input st-hover" type="text" placeholder="Oliver Vollenweider"></label></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Vor- und Nachname<i>*</i></span><input class="field__input st-focus" type="text" placeholder="Oliver Vollenweider"></label></div><figcaption class="is-focus">Focus</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Vor- und Nachname<i>*</i></span><input class="field__input" type="text" placeholder="Oliver Vollenweider" value="Anna Müller"></label></div><figcaption>Filled</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field is-invalid"><span class="field__label">Vor- und Nachname<i>*</i></span><input class="field__input" type="text" placeholder="Oliver Vollenweider"></label></div><figcaption class="is-active">Error</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Текстова область</h3><code>.field__input--area</code><p class="kit-comp__where">«Nachricht / Kommentar» (необов'язкове поле), розмір не змінюється.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Nachricht / Kommentar</span><textarea class="field__input field__input--area" placeholder="Text..."></textarea></label></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Nachricht / Kommentar</span><textarea class="field__input field__input--area st-hover" placeholder="Text..."></textarea></label></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Nachricht / Kommentar</span><textarea class="field__input field__input--area st-focus" placeholder="Text..."></textarea></label></div><figcaption class="is-focus">Focus</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Nachricht / Kommentar</span><textarea class="field__input field__input--area" placeholder="Text...">Ich komme mit einer Begleitperson.</textarea></label></div><figcaption>Filled</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Телефон із вибором країни</h3><code>.field__input--phone · .phone-list</code><p class="kit-comp__where">Список країн з пошуком; вибрана країна та пункт під курсором підсвічуються сірим.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Telefonnummer<i>*</i></span><span class="field__input field__input--phone"><span class="phone-picker"><span class="phone-code"><span class="phone-flag" data-flag="ch"></span><span class="phone-code__dial">+41</span><img class="phone-code__caret" src="assets/icons/triangle.svg" alt="" width="5" height="4"></span></span><input type="tel" placeholder="78 234 09 85"></span></label></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Telefonnummer<i>*</i></span><span class="field__input field__input--phone st-hover"><span class="phone-picker"><span class="phone-code"><span class="phone-flag" data-flag="ch"></span><span class="phone-code__dial">+41</span><img class="phone-code__caret" src="assets/icons/triangle.svg" alt="" width="5" height="4"></span></span><input type="tel" placeholder="78 234 09 85"></span></label></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field"><span class="field__label">Telefonnummer<i>*</i></span><span class="field__input field__input--phone st-focus"><span class="phone-picker"><span class="phone-code"><span class="phone-flag" data-flag="ch"></span><span class="phone-code__dial">+41</span><img class="phone-code__caret" src="assets/icons/triangle.svg" alt="" width="5" height="4"></span></span><input type="tel" placeholder="78 234 09 85" value="78 234 09 85"></span></label></div><figcaption class="is-focus">Focus · Filled</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white kit-stage--top phone-stage"><label class="field"><span class="field__label">Telefonnummer<i>*</i></span><span class="field__input field__input--phone st-focus"><span class="phone-picker"><span class="phone-code" aria-expanded="true"><span class="phone-flag" data-flag="ch"></span><span class="phone-code__dial">+41</span><img class="phone-code__caret" src="assets/icons/triangle.svg" alt="" width="5" height="4"></span>
+            <span class="phone-list"><input class="phone-list__search" type="text" placeholder="Land suchen…"><span class="phone-list__items">
+              <span class="phone-list__item is-selected"><span class="phone-flag" data-flag="ch"></span><span class="phone-list__name">Schweiz</span><span class="phone-list__dial">+41</span></span>
+              <span class="phone-list__item st-hover"><span class="phone-flag" style="background-position:0 0"></span><span class="phone-list__name">Deutschland</span><span class="phone-list__dial">+49</span></span>
+              <span class="phone-list__item"><span class="phone-flag" style="background-position:-16px 0"></span><span class="phone-list__name">Österreich</span><span class="phone-list__dial">+43</span></span>
+              <span class="phone-list__item"><span class="phone-flag" style="background-position:-32px 0"></span><span class="phone-list__name">Liechtenstein</span><span class="phone-list__dial">+423</span></span>
+            </span></span></span><input type="tel" placeholder="78 234 09 85"></span></label></div><figcaption class="is-active">Open · Selected (CH) · Hover (DE)</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="field is-invalid"><span class="field__label">Telefonnummer<i>*</i></span><span class="field__input field__input--phone"><span class="phone-picker"><span class="phone-code"><span class="phone-flag" data-flag="ch"></span><span class="phone-code__dial">+41</span><img class="phone-code__caret" src="assets/icons/triangle.svg" alt="" width="5" height="4"></span></span><input type="tel" placeholder="78 234 09 85"></span></label></div><figcaption class="is-active">Error</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Чекбокс згоди</h3><code>.checkbox</code><p class="kit-comp__where">Обов'язковий: без нього кнопка «Jetzt anmelden» неактивна.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox"><input type="checkbox"><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox st-hover"><input type="checkbox"><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox"><input type="checkbox" checked><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption class="is-active">Checked</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox st-hover"><input type="checkbox" checked><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption class="is-hover">Checked · Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox"><input type="checkbox" class="st-focus"><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption class="is-focus">Focus (клавіатура)</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><label class="checkbox is-invalid"><input type="checkbox"><span class="checkbox__box"></span><span class="checkbox__text">Ich stimme zu</span></label></div><figcaption class="is-active">Error</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COOKIES ================= -->
+  <section class="kit-sec" id="cookies">
+    <h2 class="kit-sec__title">Cookies</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Перемикач категорії</h3><code>.switch</code><p class="kit-comp__where">Екран «Cookie-Einstellungen». «Notwendige Cookies» завжди увімкнені й заблоковані.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage"><label class="switch"><input type="checkbox" role="switch" aria-label="Off"><span class="switch__track"></span></label></div><figcaption>Off</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><label class="switch st-hover"><input type="checkbox" role="switch" aria-label="Off hover"><span class="switch__track"></span></label></div><figcaption class="is-hover">Off · Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><label class="switch"><input type="checkbox" role="switch" aria-label="On" checked><span class="switch__track"></span></label></div><figcaption class="is-active">On</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><label class="switch st-hover"><input type="checkbox" role="switch" aria-label="On hover" checked><span class="switch__track"></span></label></div><figcaption class="is-hover">On · Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><label class="switch"><input type="checkbox" role="switch" aria-label="Focus" class="st-focus"><span class="switch__track"></span></label></div><figcaption class="is-focus">Focus (клавіатура)</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage"><label class="switch"><input type="checkbox" role="switch" aria-label="Disabled" checked disabled><span class="switch__track"></span></label></div><figcaption class="is-off">Disabled (завжди активні)</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Кнопка «Zurück»</h3><code>.cookies__back</code><p class="kit-comp__where">Повернення з налаштувань до головного екрана банера.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="cookies__back" type="button">Zurück</button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="cookies__back st-hover" type="button">Zurück</button></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSE ================= -->
+  <section class="kit-sec" id="close">
+    <h2 class="kit-sec__title">Закриття вікон</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Хрестик банера cookies</h3><code>.cookies__close</code></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="cookies__close" type="button" aria-label="Schliessen"></button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="cookies__close st-hover" type="button" aria-label="Schliessen"></button></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Хрестик попапа</h3><code>.popup__close</code><p class="kit-comp__where">Попапи спікерів, студії та оплати.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="popup__close" type="button" aria-label="Schliessen"></button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><button class="popup__close st-hover" type="button" aria-label="Schliessen"></button></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Хрестик відео</h3><code>.modal__close</code><p class="kit-comp__where">Над відео: спочатку приглушений, при наведенні або фокусі білий.</p></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--overlay"><button class="modal__close" type="button" aria-label="Schliessen"></button></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--overlay"><button class="modal__close st-hover" type="button" aria-label="Schliessen"></button></div><figcaption class="is-hover">Hover / Focus</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <section class="kit-sec" id="footer">
+    <h2 class="kit-sec__title">Футер</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Меню футера</h3><code>.footer__nav a</code></div>
+        <div class="kit-states kit-states--compact">
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><nav class="footer__nav"><a>Referenten</a></nav></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><nav class="footer__nav"><a class="st-hover">Referenten</a></nav></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Контакти</h3><code>.footer__contacts a</code><p class="kit-comp__where">Телефон і email клікабельні; іконка змінює колір разом із текстом.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__contacts"><a><span class="footer__ico footer__ico--phone" aria-hidden="true"></span>+41 78 234 09 85</a><a><span class="footer__ico footer__ico--envelope" aria-hidden="true"></span>laboratory@sdds.zuerich</a></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__contacts"><a class="st-hover"><span class="footer__ico footer__ico--phone" aria-hidden="true"></span>+41 78 234 09 85</a><a class="st-hover"><span class="footer__ico footer__ico--envelope" aria-hidden="true"></span>laboratory@sdds.zuerich</a></div></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Юридичні посилання та Cookie-Einstellungen</h3><code>.footer__legal a · .footer__cookie</code></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__legal"><a>Datenschutzerklärung</a></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__legal"><a class="st-hover">Datenschutzerklärung</a></div></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__meta"><button type="button" class="footer__cookie">Cookie-Einstellungen</button></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="footer__meta"><button type="button" class="footer__cookie st-hover">Cookie-Einstellungen</button></div></div><figcaption class="is-hover">Hover / Pressed</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Соцмережі</h3><code>.socials a</code><p class="kit-comp__where">Facebook, Instagram ×2, LinkedIn. Відкриваються в новій вкладці.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="socials"><a aria-label="Facebook"><img src="assets/icons/social-facebook.svg" alt="" width="40" height="40"></a><a aria-label="Instagram"><img src="assets/icons/social-instagram.svg" alt="" width="40" height="40"><span class="socials__badge">1</span></a><a aria-label="LinkedIn"><img src="assets/icons/social-circle.svg" alt="" width="40" height="40"><img class="socials__glyph socials__glyph--in" src="assets/icons/social-linkedin.svg" alt=""></a></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--dark"><div class="socials"><a class="st-hover" aria-label="Facebook"><img src="assets/icons/social-facebook.svg" alt="" width="40" height="40"></a><a class="st-hover" aria-label="Instagram"><img src="assets/icons/social-instagram.svg" alt="" width="40" height="40"><span class="socials__badge">1</span></a><a class="st-hover" aria-label="LinkedIn"><img src="assets/icons/social-circle.svg" alt="" width="40" height="40"><img class="socials__glyph socials__glyph--in" src="assets/icons/social-linkedin.svg" alt=""></a></div></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEGAL ================= -->
+  <section class="kit-sec" id="legal">
+    <h2 class="kit-sec__title">Юридичні сторінки</h2>
+    <div class="kit-card">
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Контактне посилання в тексті</h3><code>.legal__sec a</code><p class="kit-comp__where">Email, телефон, сайти у Datenschutz і Rechtlicher Hinweis. При наведенні підкреслення зникає, іконка зсувається.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="legal__sec"><p><a>info@sdds.zuerich</a></p></div></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><div class="legal__sec"><p><a class="st-hover">info@sdds.zuerich</a></p></div></div><figcaption class="is-hover">Hover</figcaption></figure>
+        </div>
+      </div>
+      <div class="kit-comp">
+        <div class="kit-comp__head"><h3>Пункт змісту</h3><code>.legal__toc a</code><p class="kit-comp__where">Бічний зміст на десктопі; Active підсвічує розділ, який зараз на екрані.</p></div>
+        <div class="kit-states">
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="legal__toc"><a><span>2.</span>Datenerfassung</a></nav></div><figcaption>Default</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="legal__toc"><a class="st-hover"><span>2.</span>Datenerfassung</a></nav></div><figcaption class="is-hover">Hover</figcaption></figure>
+          <figure class="kit-state"><div class="kit-stage kit-stage--white"><nav class="legal__toc"><a class="is-active"><span>2.</span>Datenerfassung</a></nav></div><figcaption class="is-active">Active (поточний розділ)</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<p class="kit-foot">Swiss Dental Design Studio · UI Kit · стилі: css/style.css</p>
+
+<script>
+/* «Заморожує» стани: кожне правило з :hover / :active / :focus у style.css
+   дублюється з класами .st-hover / .st-active / .st-focus. Так кит завжди збігається з сайтом. */
+(function () {
+  var MAP = [[/:focus-visible|:focus-within|:focus(?![-\w])/g, '.st-focus'], [/:hover/g, '.st-hover'], [/:active/g, '.st-active']];
+  var RE = /:(hover|active|focus)/;
+  var base = '';
+  /* url() у CSS відносні до файлу стилів, а не до сторінки — робимо їх абсолютними */
+  function fixUrls(t, b) {
+    return t.replace(/url\(\s*["']?(?!data:)([^"')]+)["']?\s*\)/g, function (m, u) { try { return 'url("' + new URL(u, b).href + '")'; } catch (e) { return m; } });
+  }
+  function convert(rules) {
+    var out = '';
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.type === 1 && RE.test(r.selectorText)) {
+        var sels = r.selectorText.split(',').filter(function (s) { return RE.test(s); }).map(function (s) {
+          MAP.forEach(function (m) { s = s.replace(m[0], m[1]); }); return s.trim();
+        });
+        if (sels.length) out += sels.join(', ') + '{' + fixUrls(r.style.cssText, base) + '}\n';
+      } else if (r.type === 4) {
+        var inner = convert(r.cssRules);
+        if (inner) out += '@media ' + r.conditionText + '{' + inner + '}\n';
+      }
+    }
+    return out;
+  }
+  function run() {
+    var css = '';
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var sh = document.styleSheets[i];
+      if (!sh.href || sh.href.indexOf('style.css') < 0) continue;
+      base = sh.href;
+      try { css += convert(sh.cssRules); } catch (e) {}
+    }
+    var st = document.createElement('style'); st.id = 'kit-forced-states'; st.textContent = css;
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
+
+  /* живі елементи: акордеон і перемикач мови */
+  document.querySelectorAll('[data-kit-acc] .acc-item__head').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var it = h.parentNode, open = !it.classList.contains('is-open');
+      it.classList.toggle('is-open', open); h.setAttribute('aria-expanded', String(open));
+    });
+  });
+  document.querySelectorAll('.kit .lang__toggle').forEach(function (b) {
+    b.addEventListener('click', function () { b.parentNode.classList.toggle('is-open'); });
+  });
+  document.querySelectorAll('.kit a:not([href])').forEach(function (a) { a.setAttribute('tabindex', '0'); });
+})();
+</script>
+</body>
+</html>
