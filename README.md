@@ -5,6 +5,7 @@
 ## 🔗 Подивитися онлайн
 - **Німецька версія (DE):** https://blykhadavidrgb-code.github.io/swiss-dental-landing/
 - **Англійська версія (EN):** https://blykhadavidrgb-code.github.io/swiss-dental-landing/en/
+- **UI-кіт сайту:** https://blykhadavidrgb-code.github.io/swiss-dental-landing/ui-kit.html — кольори, типографіка та всі інтерактивні елементи в усіх станах
 
 Сайт публікується через GitHub Pages з гілки `gh-pages`, тому оновлення треба пушити і в неї.
 
@@ -12,15 +13,14 @@
 
 - `index.html` — німецька версія (DE)
 - `en/index.html` — англійська версія (EN)
+- `datenschutz.html`, `rechtlicher-hinweis.html`, `en/privacy-policy.html`, `en/legal-notice.html` — юридичні сторінки
+- `404.html`, `en/404.html` — сторінка помилки
+- `ui-kit.html` — UI-кіт (використовує ті самі `css/style.css`)
 - `css/style.css`, `js/main.js` — спільні стилі та скрипт (без фреймворків і збірки)
 - `assets/` — зображення та іконки з макета
 
 Відкрити: просто `index.html` у браузері або будь-який статичний хостинг.
 
 ## Що треба доробити
-- Шрифт HelveticaNeueCyr (комерційний): покласти `HelveticaNeueCyr-{Light,Roman,Medium,Bold}.woff2` у `assets/fonts/`.
-- Відео: вказати посилання у `VIDEO_SRC` у `js/main.js`.
-- Форма: підключити відправку (місце позначене `TODO` у `js/main.js`).
-- Слайдери спікерів: додати фото (`<img class="slider__slide">`).
-- Посилання «Referentenprofil / Professional profiles», «Fachvorträge / Lectures», юридичні сторінки — зараз `#`.
-- Стиснути зображення перед продакшеном (зараз ~18 MB).
+- Шрифт HelveticaNeueCyr (комерційний): покласти ліцензовані `HelveticaNeueCyr-{Light,Roman,Medium,Bold}.woff2` у `assets/fonts/` і додати їх у `@font-face` в `css/style.css`. Поки що працює системний fallback (Helvetica Neue / Arial).
+- Форма: підключити відправку заявок (місце позначене `TODO` у `js/main.js`).
