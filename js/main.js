@@ -198,7 +198,7 @@
     function open() {
       render(''); list.hidden = false; btn.setAttribute('aria-expanded', 'true'); search.value = '';
       if (window.matchMedia('(hover: hover)').matches) search.focus({ preventScroll: true });
-      var sel = box.querySelector('.is-selected'); if (sel) box.scrollTop = sel.offsetTop - 40;
+      var sel = box.querySelector('.is-selected'); if (sel) box.scrollTop = Math.max(0, sel.offsetTop - box.offsetTop - 40); // відносно списку, без висоти поля пошуку
     }
     function close() { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     function choose(c) {
